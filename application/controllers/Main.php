@@ -1808,13 +1808,17 @@ class Main extends CI_Controller {
 									if($this->email->send()){
 											redirect(base_url().'main/successresetpassword/');
 									}else{
-											$this->session->set_flashdata('flash_message', 'Hubo un problema al enviar el correo.');
-											exit;
+											// email->send() no loguea nada por su cuenta: el motivo
+											// queda solo en print_debugger(). Un exit() acá dejaba
+											// al usuario en una página en blanco y sin rastro.
+											log_message('ERROR', '#TRAZA|MAIN|forgot() >> fallo el envio del correo de recuperacion a ' . $to_email . ' | ' . trim(strip_tags($this->email->print_debugger(array('headers')))));
+											$this->session->set_flashdata('flash_message', 'No pudimos enviar el correo de recuperación. Intentá nuevamente en unos minutos.');
+											redirect(base_url().'main/forgot');
 									}
 							}else{
 									//recaptcha failed
 									$this->session->set_flashdata('flash_message', 'La validación de Google reCAPTCHA falló. Intentá nuevamente.');
-									redirect(base_url().'main/register/');
+									redirect(base_url().'main/forgot');
 									exit;
 							}
 					}else{
@@ -1838,8 +1842,12 @@ class Main extends CI_Controller {
 							if($this->email->send()){
 									redirect(base_url().'main/successresetpassword/');
 							}else{
-									$this->session->set_flashdata('flash_message', 'Hubo un problema al enviar el correo.');
-									exit;
+									// email->send() no loguea nada por su cuenta: el motivo
+									// queda solo en print_debugger(). Un exit() acá dejaba
+									// al usuario en una página en blanco y sin rastro.
+									log_message('ERROR', '#TRAZA|MAIN|forgot() >> fallo el envio del correo de recuperacion a ' . $to_email . ' | ' . trim(strip_tags($this->email->print_debugger(array('headers')))));
+									$this->session->set_flashdata('flash_message', 'No pudimos enviar el correo de recuperación. Intentá nuevamente en unos minutos.');
+									redirect(base_url().'main/forgot');
 							}
 					}
 					
