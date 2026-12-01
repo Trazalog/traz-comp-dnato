@@ -520,17 +520,22 @@ SQL;
     
     //update password
     public function updatePassword($post)
-    {   
+    {
+        // La tabla vive en el esquema "seg": el search_path de la conexión de
+        // PROD es "int" y no incluye seg, así que sin calificar la tabla
+        // PostgreSQL responde "relation \"users\" does not exist" y la
+        // contraseña nunca se actualiza (ver bug de "recuperar contraseña").
         $this->db->where('id', $post['user_id']);
-        $this->db->update('users', array('password' => $post['password']));
-        $success = $this->db->affected_rows(); 
-        
+        $this->db->update('seg.users', array('password' => $post['password']));
+        $success = $this->db->affected_rows();
+
         if(!$success){
+            log_message('ERROR', '#TRAZA | #TRAZ-COMP-DNATO | USER_MODEL | updatePassword('.$post['user_id'].') >> no se pudo actualizar la contraseña');
             error_log('Unable to updatePassword('.$post['user_id'].')');
             return false;
-        }        
+        }
         return true;
-    } 
+    }
     
     /**
      * @deprecated Usar crearUsuarioAPI() en su lugar. Mantenido para rollback (Fase 4).
