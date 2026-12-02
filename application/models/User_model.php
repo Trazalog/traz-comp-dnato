@@ -166,6 +166,36 @@ class User_model extends CI_Model {
         return false;
     }
 
+    /**
+     * ¿El usuario ya tiene esa membresía (grupo + rol)?
+     *
+     * La pantalla de Cambio de Rol manda TODA la tabla, incluidos los roles que
+     * el usuario ya tiene. /rol/asignar inserta primero en seg.memberships_users
+     * y el repetido viola la PK (memberships_pk), así que un solo rol existente
+     * hacía fallar la asignación completa (H-101). Se consulta acá para omitirlo.
+     *
+     * @param  string $email
+     * @param  string $group
+     * @param  string $role
+     * @return bool
+     */
+    public function membershipExists($email, $group, $role)
+    {
+        $email = strtolower(trim((string) $email));
+        $group = trim((string) $group);
+        $role  = trim((string) $role);
+        if ($email === '' || $group === '' || $role === '') {
+            return false;
+        }
+        $sql = 'SELECT 1 FROM seg.memberships_users
+                WHERE LOWER(TRIM(email)) = ?
+                  AND UPPER(TRIM("group")) = UPPER(?)
+                  AND UPPER(TRIM(role)) = UPPER(?)
+                LIMIT 1';
+        $query = $this->db->query($sql, array($email, $group, $role));
+        return $query && $query->num_rows() > 0;
+    }
+
     //get user memberships_users info
     public function getMembershipsUserInfoEmpresa($email, $emplevel){
 
