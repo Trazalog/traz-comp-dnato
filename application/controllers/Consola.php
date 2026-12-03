@@ -57,7 +57,7 @@ class Consola extends CI_Controller
         'temas'       => array('Temas', 'experto'),
         'validacion'  => array('Validación cruzada', 'experto'),
         'curaduria'   => array('Curaduría', 'curador'),
-        'feedback'    => array('Feedback de los agentes', 'curador'),
+        'feedback'    => array('Feedback', 'curador'),
     );
 
     public function __construct()
@@ -232,8 +232,10 @@ class Consola extends CI_Controller
         $empr_id  = (int) $this->session->userdata('empr_id');
         if ($empr_id !== $trazalog) {
             if ($pantalla) {
-                $this->_sinAcceso('Entraste con otra empresa. La consola es solo con la empresa de Trazalog: '
-                    . 'salí y volvé a entrar eligiendo la empresa de Trazalog.');
+                // Prueba en navegador (2026-12-03): un usuario de un cliente leía
+                // «volvé a entrar eligiendo la empresa de Trazalog», que no tiene.
+                $this->_sinAcceso('La consola es solo para la gente de Trazalog, y entraste con otra empresa. '
+                    . 'Si sos de Trazalog, salí y volvé a entrar eligiendo la empresa de Trazalog.');
             }
             return null;
         }

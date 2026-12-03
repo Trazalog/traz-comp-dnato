@@ -30,6 +30,20 @@ $(function () {
       + ' · ' + C.fecha(x.fec_alta) + (extra ? ' · ' + extra : '') + '</div>';
   }
 
+  /* Lo que opinaron otros expertos en la validación cruzada (prueba en navegador
+     2026-12-03: la curadora no lo veía y lo necesita para decidir). */
+  var VEREDICTOS = { coincide: ['Coincide', 'ok'], matiza: ['Depende', 'depende'], discrepa: ['No coincide', 'no'], no_opina: ['No sabe de esto', 'nose'] };
+  function opiniones(lista) {
+    if (!lista || !lista.length) { return '<div class="opiniones vacio">Todavía no opinó ningún otro experto.</div>'; }
+    var h = '<ul class="opiniones">';
+    $.each(lista, function (_, o) {
+      var v = VEREDICTOS[o.veredicto] || [o.veredicto, ''];
+      h += '<li><span class="veredicto ' + v[1] + '">' + C.esc(v[0]) + '</span> ' + C.esc(o.experto)
+        + (o.comentario ? ': «' + C.esc(o.comentario) + '»' : '') + '</li>';
+    });
+    return h + '</ul>';
+  }
+
   function acciones(editable) {
     return '<div style="margin-top:6px"><button class="btn btn-sm btn-success aprobar">Aprobar' + (editable ? ' (con el texto de arriba)' : '') + '</button> '
       + '<button class="btn btn-sm btn-default descartar">Descartar</button> '
@@ -46,7 +60,8 @@ $(function () {
       var h = '';
       $.each(r.hechos, function (_, x) {
         h += '<div class="item" data-tipo="hecho" data-id="' + x.id + '">' + meta(x, C.esc(ESTADOS[x.estado] || x.estado))
-          + '<textarea class="form-control texto" rows="3">' + C.esc(x.contenido) + '</textarea>' + acciones(true) + '</div>';
+          + (x.revisar ? '<div class="alert alert-warning revisar">⚠️ Faustino lo marcó para revisar: ' + C.esc(x.revisar) + '</div>' : '')
+          + '<textarea class="form-control texto" rows="3">' + C.esc(x.contenido) + '</textarea>' + opiniones(x.opiniones) + acciones(true) + '</div>';
       });
       $('#t-hechos').html(h || vacio('No hay entrevistas esperando.'));
 
