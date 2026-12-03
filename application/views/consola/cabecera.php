@@ -10,9 +10,9 @@
     </div>
     <div class="collapse navbar-collapse" id="consola-menu">
       <ul class="nav navbar-nav">
-        <?php foreach ($menu as $nombre => $texto) { ?>
-          <li class="<?php echo $actual === $nombre ? 'active' : ''; ?>">
-            <a href="<?php echo base_url() . 'consola/' . $nombre; ?>"><?php echo html_escape($texto); ?></a>
+        <?php foreach ($menu as $pantalla => $texto) { ?>
+          <li class="<?php echo $actual === $pantalla ? 'active' : ''; ?>">
+            <a href="<?php echo base_url() . 'consola/' . $pantalla; ?>"><?php echo html_escape($texto); ?></a>
           </li>
         <?php } ?>
       </ul>

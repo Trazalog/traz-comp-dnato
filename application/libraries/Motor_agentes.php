@@ -64,6 +64,13 @@ class Motor_agentes
         if ($json === null && $respuesta !== 'null') {
             $json = array('detail' => 'El motor devolvió algo que no se entiende (código ' . $status . ').');
         }
+        // FastAPI contesta {"detail":"Not Found"} cuando la ruta no existe: pasa
+        // con un motor viejo, sin los recursos /trazalog/* (prueba en navegador
+        // del 2026-12-03). Un 404 con mensaje propio del motor (por ejemplo, un
+        // tema que no existe) se deja como viene.
+        if ($status === 404 && is_array($json) && isset($json['detail']) && $json['detail'] === 'Not Found') {
+            $json = array('detail' => 'El motor de los agentes no tiene esta función: está corriendo una versión vieja. Avisale a quien lo administra para que lo reinicie.');
+        }
         if ($status >= 400) {
             log_message('ERROR', '#TRAZA|MOTOR_AGENTES|llamar() >> ' . $status . ' en ' . $metodo . ' ' . $ruta);
         }
