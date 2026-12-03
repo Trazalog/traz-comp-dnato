@@ -22,7 +22,7 @@ $(function () {
       h += '<div class="item"><div class="meta">' + C.fecha(x.fec_alta) + ' · empresa ' + C.esc(x.empr_id) + ' · '
         + C.esc(MOTIVOS[x.motivo] || x.motivo || 'Sin motivo') + (x.error ? ' · <span class="text-danger">con error</span>' : '') + '</div>'
         + '<p><strong>Preguntó:</strong> ' + C.esc(x.pregunta) + '</p>'
-        + '<p><strong>El agente respondió:</strong> ' + C.esc(x.respuesta || '') + '</p>'
+        + '<p><strong>El agente respondió:</strong> ' + C.esc(String(x.respuesta || '').replace(/\*\*/g, '')) + '</p>'
         + (x.comentario ? '<p><strong>Comentario del usuario:</strong> ' + C.esc(x.comentario) + '</p>' : '')
         + '</div>';
     });
