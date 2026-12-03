@@ -52,7 +52,7 @@ $(function () {
 
       h = '';
       $.each(r.documentos, function (_, x) {
-        h += '<div class="item" data-tipo="documento" data-id="' + x.id + '">' + meta(x, C.esc(x.piezas) + ' partes')
+        h += '<div class="item" data-tipo="documento" data-id="' + x.id + '">' + meta(x, C.esc(x.piezas) + (x.piezas === 1 ? ' parte' : ' partes'))
           + '<p><strong><i class="fa fa-file-o"></i> ' + C.esc(x.nombre) + '</strong></p>'
           + '<pre style="white-space: pre-wrap; max-height: 200px; overflow-y: auto;">' + C.esc(x.vista_previa || '') + '…</pre>'
           + '<p class="por-que">Se aprueba o se descarta el documento entero.</p>' + acciones(false) + '</div>';

@@ -57,14 +57,23 @@ $(function () {
   }
 
   C.yo().then(function (y) {
-    $('#doc-industria').html(C.opciones(y.industrias, C.INDUSTRIAS, 'mineria'));
+    $('#doc-industria').html(C.opciones(y.industrias, C.INDUSTRIAS, 'mineria')); llenarTemas();
     $('#doc-modulo').html(C.opciones(y.modulos, C.MODULOS, 'general'));
   }, C.aviso);
-  C.motor('temas').then(function (r) {
-    $.each(r.temas, function (_, t) {
-      $('#doc-tema').append($('<option>').val(t.tema_id).text(t.nombre));
+  /* Solo los temas de la industria elegida y los generales (prueba en navegador
+     2026-12-03: con Minería aparecían los de petróleo y electricidad).
+     Ojo: nada de comentarios con doble barra acá, porque Dnato junta la página
+     en una sola línea y anularían el resto del código. */
+  var temas = [];
+  function llenarTemas() {
+    var ind = $('#doc-industria').val(), $t = $('#doc-tema');
+    $t.find('option:not(:first)').remove();
+    $.each(temas, function (_, t) {
+      if (t.vertical === ind || t.vertical === 'general') { $t.append($('<option>').val(t.tema_id).text(t.nombre)); }
     });
-  });
+  }
+  C.motor('temas').then(function (r) { temas = r.temas; llenarTemas(); });
+  $('#doc-industria').on('change', llenarTemas);
 
   $('#form-doc').on('submit', function (e) {
     e.preventDefault();
@@ -79,7 +88,7 @@ $(function () {
       if ($('#doc-tema').val()) { cuerpo.tema_id = parseInt($('#doc-tema').val(), 10); }
       C.motor('documento_subir', { cuerpo: cuerpo }).then(function (r) {
         $('#doc-subir').prop('disabled', false); $('#doc-estado').text('');
-        C.aviso('Subido: «' + r.nombre + '», en ' + r.piezas + ' partes. Queda esperando al curador.', 'success');
+        C.aviso('Subido: «' + r.nombre + '», en ' + r.piezas + (r.piezas === 1 ? ' parte' : ' partes') + '. Queda esperando al curador.', 'success');
         $('#form-doc')[0].reset(); cargar();
       }, function (m) { $('#doc-subir').prop('disabled', false); $('#doc-estado').text(''); C.aviso(m); });
     };

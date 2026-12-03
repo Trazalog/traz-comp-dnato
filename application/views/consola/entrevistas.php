@@ -22,7 +22,7 @@
   <h4 id="ch-tema"></h4>
   <div id="chat" class="chat"></div>
   <div style="margin-top: 10px;">
-    <textarea id="ch-respuesta" class="form-control" rows="4" placeholder="Escribí tu respuesta…"></textarea>
+    <textarea id="ch-respuesta" class="form-control" rows="4" placeholder="Escribí tu respuesta… (Ctrl + Enter para enviar)"></textarea>
     <div style="margin-top: 8px;">
       <button id="ch-enviar" class="btn btn-primary">Enviar</button>
       <button id="ch-ordenar" class="btn btn-default">Terminé: ordená lo que conté</button>
@@ -114,10 +114,10 @@ $(function () {
       $('#ch-tema').text('Tema: ' + (r.tema || 'Sin tema'));
       $.each(r.charla, function (_, m) { msj(m.rol, m.texto); });
       if (r.etapa === 'revision') {
-        $('#paso-revision').show();
+        $('#paso-revision').show(); window.scrollTo(0, 0);
         mostrarHechos(r.hechos);
       } else {
-        $('#paso-charla').show();
+        $('#paso-charla').show(); window.scrollTo(0, 0);
         if (r.etapa === 'ordenar') { ordenar(); } else { $('#ch-respuesta').focus(); }
       }
     }, function (m) { $b.prop('disabled', false).text('Retomar'); C.aviso(m); });
@@ -142,7 +142,7 @@ $(function () {
     var $b = $(this).prop('disabled', true).text('Abriendo…');
     C.motor('iniciar', { cuerpo: { tema_id: $(this).data('id') } }).then(function (r) {
       sesion = r.sesion_id;
-      $('#paso-agenda').hide(); $('#paso-charla').show();
+      $('#paso-agenda').hide(); $('#paso-charla').show(); window.scrollTo(0, 0);
       $('#ch-tema').text('Tema: ' + r.tema);
       msj('agente', r.pregunta);
       $('#ch-respuesta').focus();
@@ -159,11 +159,16 @@ $(function () {
     }, function (m) { ocupado(false); C.aviso(m); });
   });
 
+  /* Ctrl + Enter envía, como en la pantalla vieja de Tools (prueba en navegador 2026-12-03). */
+  $('#ch-respuesta').on('keydown', function (e) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !$('#ch-enviar').prop('disabled')) { e.preventDefault(); $('#ch-enviar').click(); }
+  });
+
   function ordenar() {
     ocupado(true, 'Faustino está ordenando lo que contaste…');
     C.motor('estructurar', { query: { sesion_id: sesion } }).then(function (r) {
       ocupado(false);
-      $('#paso-charla').hide(); $('#paso-revision').show();
+      $('#paso-charla').hide(); $('#paso-revision').show(); window.scrollTo(0, 0);
       mostrarHechos(r.hechos);
     }, function (m) { ocupado(false); C.aviso(m); });
   }

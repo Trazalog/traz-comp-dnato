@@ -69,6 +69,7 @@ $(function () {
           + '<td class="por-que">' + C.esc(t.por_que) + '</td>'
           + '<td>' + C.esc(ESTADOS[t.estado] || t.estado) + '</td><td style="white-space:nowrap">';
         if (!archivado) {
+          h += '<button class="btn btn-xs btn-default primero" data-i="' + i + '" title="Pasarlo al primer lugar"' + (i === 0 ? ' disabled' : '') + '>⤒</button> ';
           h += '<button class="btn btn-xs btn-default subir" data-i="' + i + '" title="Más arriba"' + (i === 0 ? ' disabled' : '') + '>↑</button> '
             + '<button class="btn btn-xs btn-default bajar" data-i="' + i + '" title="Más abajo"' + (i === filas.length - 1 ? ' disabled' : '') + '>↓</button> ';
           if (t.prioridad_manual !== null) { h += '<button class="btn btn-xs btn-default liberar" data-i="' + i + '" title="Vuelve al orden que propone el sistema">Liberar</button> '; }
@@ -99,6 +100,9 @@ $(function () {
     C.motor('tema_orden', { id: filas[i].tema_id, cuerpo: { prioridad_manual: valor } }).then(cargar, C.aviso);
   }
 
+  /* ⤒: un punto por encima del primero de la lista (prueba en navegador 2026-12-03:
+     subir un tema nuevo del puesto 25 al 1 eran 24 clics). */
+  $('#temas').on('click', '.primero', function () { fijar($(this).data('i'), redondo(filas[0].orden + 1)); });
   $('#temas').on('click', '.subir', function () { var i = $(this).data('i'); fijar(i, nuevoOrden(i, -1)); });
   $('#temas').on('click', '.bajar', function () { var i = $(this).data('i'); fijar(i, nuevoOrden(i, +1)); });
   $('#temas').on('click', '.liberar', function () { fijar($(this).data('i'), null); });
