@@ -108,6 +108,49 @@ class JwtIssuer
         return JWT::encode($payload, $this->privateKey, $this->algorithm, null, $headers);
     }
 
+    /**
+     * Emite el permiso con el que la consola de Trazalog llama al motor de
+     * los agentes (ADR-016, propuesto).
+     *
+     * Mismo emisor y firma que el de usuario. Suma dos claims que solo lee el
+     * motor: usr_id (el experto es quien entró) y rol_trazalog ("experto" o
+     * "curador"). Lo emite el servidor de Dnato en cada llamada al motor y
+     * nunca llega al navegador; por eso vive poco.
+     *
+     * @param array  $userInfo      id, email, usernick y role de la sesión
+     * @param int    $empr_id       la empresa de Trazalog, ya verificada
+     * @param string $groupBpm
+     * @param string $rol_trazalog  "experto" o "curador", resuelto en la base
+     * @param int    $ttl           segundos de vida
+     * @return string JWT firmado
+     */
+    public function issueConsola(array $userInfo, $empr_id, $groupBpm, $rol_trazalog, $ttl = 300)
+    {
+        $now = time();
+
+        $payload = [
+            'iss'          => $this->issuer,
+            'aud'          => $this->audience,
+            'iat'          => $now,
+            'exp'          => $now + max(30, (int) $ttl),
+            'sub'          => isset($userInfo['usernick']) ? $userInfo['usernick'] : '',
+            'azp'          => $this->azp,
+            'email'        => isset($userInfo['email'])    ? $userInfo['email']    : '',
+            'empr_id'      => (string) $empr_id,
+            'empr_id_mysql'=> '',
+            'role'         => isset($userInfo['role'])     ? $userInfo['role']     : '',
+            'userIdBpm'    => '',
+            'groupBpm'     => $groupBpm,
+            'usr_id'       => isset($userInfo['id'])       ? (string) $userInfo['id'] : '',
+            'rol_trazalog' => (string) $rol_trazalog,
+            'token_tipo'   => 'consola',
+        ];
+
+        $headers = ['kid' => $this->kid];
+
+        return JWT::encode($payload, $this->privateKey, $this->algorithm, null, $headers);
+    }
+
     /** Segundos de vida de un token de maquina. */
     public function ttlMaquina()
     {
