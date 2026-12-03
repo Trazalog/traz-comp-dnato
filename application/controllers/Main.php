@@ -923,6 +923,26 @@ class Main extends CI_Controller {
 		return trim(preg_replace('/\s*' . preg_quote($group, '/') . '\s*$/u', '', $role));
 	}
 
+	/**
+	 * empr_id de la empresa a la que pertenece el rol que se asigna.
+	 *
+	 * NO es empresa(): esa es la empresa de la sesión del admin. Un admin de varias empresas
+	 * logueado en X que asigna un rol de Y vinculaba al usuario con X en AssetPlanner.
+	 * Si el grupo no se encuentra en core.empresas, se usa empresa() como antes.
+	 *
+	 * @param  string $group nombre de la empresa (grupo BPM)
+	 * @return int|string
+	 */
+	private function _emprIdDelGrupo($group)
+	{
+		$emprId = $this->user_model->getEmprIdByGroup($group);
+		if ($emprId > 0) {
+			return $emprId;
+		}
+		log_message('ERROR', '#TRAZA | MAIN | _emprIdDelGrupo() >> grupo sin empresa en core.empresas, se usa la de la sesión. group=' . $group);
+		return empresa();
+	}
+
 	//Recibe el objeto de json (array de roles)
 	public function changeLevelRolUserObject(){
 		$data = $this->session->userdata;
@@ -962,18 +982,27 @@ class Main extends CI_Controller {
 		$asignados = array();
 		for ($i = 0; $i < $cantRoles; $i++) {
 			$dataRoleBpmItem = isset($dataRoleBpm[$i]) ? $dataRoleBpm[$i] : (is_array($dataRoleBpm) && isset($dataRoleBpm[0]) ? $dataRoleBpm[0] : $dataRoleBpm);
+			$rolGrupo = isset($dataRole[$i]['group']) ? $dataRole[$i]['group'] : '';
+			$rolNombre = isset($dataRole[$i]['role']) ? $dataRole[$i]['role'] : '';
+			// H-101: la pantalla manda toda la tabla, incluidos los roles que el
+			// usuario ya tiene. El API inserta primero y el repetido viola la PK,
+			// así que se omite el que ya está en vez de hacer fallar todo.
+			if ($this->user_model->membershipExists($dataPost['email'], $rolGrupo, $rolNombre)) {
+				log_message('DEBUG', '#TRAZA | MAIN | changeLevelRolUserObject() >> rol ya asignado, se omite: ' . $dataPost['email'] . ' | ' . $rolGrupo . ' | ' . $rolNombre);
+				continue;
+			}
 			$payload = array(
 				'email' => $dataPost['email'],
-				'group' => $dataRole[$i]['group'],
-				'role' => $dataRole[$i]['role'],
+				'group' => $rolGrupo,
+				'role' => $rolNombre,
 				'group_id' => (string) (isset($dataRoleBpmItem['group_id']) ? $dataRoleBpmItem['group_id'] : ''),
 				'role_id' => (string) (isset($dataRoleBpmItem['role_id']) ? $dataRoleBpmItem['role_id'] : ''),
 				'bpmSession' => $bpmSession,
 				// Con estos dos, el API le da además al usuario acceso a AssetPlanner con el
 				// menú que le corresponde. La decisión de qué grupo le toca vive allá; acá
 				// solo se aportan datos. Ver CLAUDE.md > Convenciones de código.
-				'empr_id' => (string) empresa(),
-				'role_base' => $this->_rolBaseSinEmpresa($dataRole[$i]['role'], $dataRole[$i]['group'])
+				'empr_id' => (string) $this->_emprIdDelGrupo($rolGrupo),
+				'role_base' => $this->_rolBaseSinEmpresa($rolNombre, $rolGrupo)
 			);
 			try {
 				$response = $this->rest->callAPI('POST', API_CORE . '/rol/asignar', $payload);
@@ -1077,6 +1106,12 @@ class Main extends CI_Controller {
 		}
 
 		$bpmSession = defined('BPM_ROLES_SESSION_URL') ? BPM_ROLES_SESSION_URL : rawurlencode('X-Bonita-API-Token=658fcd51-ef8b-48c3-9606-1d89a88cf3e5;JSESSIONID=BCDEA4A05749709F4DFBDCBB58A527E8;bonita.tenant=1;');
+		// Idempotente: si ya lo tiene, no se llama a la API (el INSERT repetido
+		// viola memberships_pk y devolvía error sin asignar nada).
+		if ($this->user_model->membershipExists($membership['email'], $membership['group'], $membership['role'])) {
+			$this->_guardarMembershipSuccess();
+			return true;
+		}
 		$payload = array(
 			'email' => $membership['email'],
 			'group' => $membership['group'],
@@ -1085,7 +1120,7 @@ class Main extends CI_Controller {
 			'role_id' => (string) (isset($membershipBPM['role_id']) ? $membershipBPM['role_id'] : ''),
 			'bpmSession' => $bpmSession,
 			// Ídem: habilita el acceso a AssetPlanner. Ver CLAUDE.md > Convenciones de código.
-			'empr_id' => (string) empresa(),
+			'empr_id' => (string) $this->_emprIdDelGrupo($membership['group']),
 			'role_base' => $this->_rolBaseSinEmpresa($membership['role'], $membership['group'])
 		);
 
@@ -1788,13 +1823,17 @@ class Main extends CI_Controller {
 									if($this->email->send()){
 											redirect(base_url().'main/successresetpassword/');
 									}else{
-											$this->session->set_flashdata('flash_message', 'Hubo un problema al enviar el correo.');
-											exit;
+											// email->send() no loguea nada por su cuenta: el motivo
+											// queda solo en print_debugger(). Un exit() acá dejaba
+											// al usuario en una página en blanco y sin rastro.
+											log_message('ERROR', '#TRAZA|MAIN|forgot() >> fallo el envio del correo de recuperacion a ' . $to_email . ' | ' . trim(strip_tags($this->email->print_debugger(array('headers')))));
+											$this->session->set_flashdata('flash_message', 'No pudimos enviar el correo de recuperación. Intentá nuevamente en unos minutos.');
+											redirect(base_url().'main/forgot');
 									}
 							}else{
 									//recaptcha failed
 									$this->session->set_flashdata('flash_message', 'La validación de Google reCAPTCHA falló. Intentá nuevamente.');
-									redirect(base_url().'main/register/');
+									redirect(base_url().'main/forgot');
 									exit;
 							}
 					}else{
@@ -1818,8 +1857,12 @@ class Main extends CI_Controller {
 							if($this->email->send()){
 									redirect(base_url().'main/successresetpassword/');
 							}else{
-									$this->session->set_flashdata('flash_message', 'Hubo un problema al enviar el correo.');
-									exit;
+									// email->send() no loguea nada por su cuenta: el motivo
+									// queda solo en print_debugger(). Un exit() acá dejaba
+									// al usuario en una página en blanco y sin rastro.
+									log_message('ERROR', '#TRAZA|MAIN|forgot() >> fallo el envio del correo de recuperacion a ' . $to_email . ' | ' . trim(strip_tags($this->email->print_debugger(array('headers')))));
+									$this->session->set_flashdata('flash_message', 'No pudimos enviar el correo de recuperación. Intentá nuevamente en unos minutos.');
+									redirect(base_url().'main/forgot');
 							}
 					}
 					

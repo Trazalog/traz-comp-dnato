@@ -166,6 +166,36 @@ class User_model extends CI_Model {
         return false;
     }
 
+    /**
+     * ¿El usuario ya tiene esa membresía (grupo + rol)?
+     *
+     * La pantalla de Cambio de Rol manda TODA la tabla, incluidos los roles que
+     * el usuario ya tiene. /rol/asignar inserta primero en seg.memberships_users
+     * y el repetido viola la PK (memberships_pk), así que un solo rol existente
+     * hacía fallar la asignación completa (H-101). Se consulta acá para omitirlo.
+     *
+     * @param  string $email
+     * @param  string $group
+     * @param  string $role
+     * @return bool
+     */
+    public function membershipExists($email, $group, $role)
+    {
+        $email = strtolower(trim((string) $email));
+        $group = trim((string) $group);
+        $role  = trim((string) $role);
+        if ($email === '' || $group === '' || $role === '') {
+            return false;
+        }
+        $sql = 'SELECT 1 FROM seg.memberships_users
+                WHERE LOWER(TRIM(email)) = ?
+                  AND UPPER(TRIM("group")) = UPPER(?)
+                  AND UPPER(TRIM(role)) = UPPER(?)
+                LIMIT 1';
+        $query = $this->db->query($sql, array($email, $group, $role));
+        return $query && $query->num_rows() > 0;
+    }
+
     //get user memberships_users info
     public function getMembershipsUserInfoEmpresa($email, $emplevel){
 
@@ -280,25 +310,30 @@ class User_model extends CI_Model {
 
 	    /**
      * Resuelve empr_id numérico a partir del nombre de grupo BPM.
-     * OJO: este método asume group (memberships_users) = descripcion (core.empresas),
-     * y esa convención NO se cumple en los datos reales — hay empresas donde el
-     * grupo coincide con `nombre` y la descripción es texto libre ('correa' →
-     * 'transporte'). Verificado contra la base de desarrollo. El criterio correcto
-     * es el de getEmpresasDeUsuario(): nombre O descripcion.
-     * Este método hoy no lo llama nadie; si se vuelve a usar, corregirlo antes.
+     * El match va contra `nombre` O `descripcion` de core.empresas, con el mismo
+     * criterio que getEmpresasDeUsuario() (ver ahí por qué hacen falta los dos).
+     * Puede haber varias candidatas (en DEV, 'test' y 'Test' son cuatro empresas):
+     * gana la coincidencia exacta sobre la que difiere en mayúsculas, `nombre` sobre
+     * `descripcion`, y a igualdad la más nueva.
      * @param string $group nombre del grupo BPM
      * @return int empr_id, o 0 si no se encuentra
      */
     public function getEmprIdByGroup($group)
     {
-        $norm = strtoupper(trim($group));
-        if ($norm === '') {
+        $exacto = trim((string) $group);
+        if ($exacto === '') {
             return 0;
         }
+        $grupo = $this->db->escape(strtoupper($exacto));
+        $exacto = $this->db->escape($exacto);
         $this->db->select('empr_id');
         $this->db->from('core.empresas');
         $this->db->where('eliminado', false);
-        $this->db->where('UPPER(TRIM(descripcion)) = ' . $this->db->escape($norm), null, false);
+        $this->db->where("((TRIM(nombre) <> '' AND UPPER(TRIM(nombre)) = $grupo)"
+            . " OR (TRIM(descripcion) <> '' AND UPPER(TRIM(descripcion)) = $grupo))", null, false);
+        $this->db->order_by("CASE WHEN TRIM(nombre) = $exacto THEN 0"
+            . " WHEN TRIM(descripcion) = $exacto THEN 1"
+            . " WHEN UPPER(TRIM(nombre)) = $grupo THEN 2 ELSE 3 END, empr_id DESC", '', false);
         $this->db->limit(1);
         $query = $this->db->get();
         if ($query && $query->num_rows() > 0) {
@@ -515,17 +550,22 @@ SQL;
     
     //update password
     public function updatePassword($post)
-    {   
+    {
+        // La tabla vive en el esquema "seg": el search_path de la conexión de
+        // PROD es "int" y no incluye seg, así que sin calificar la tabla
+        // PostgreSQL responde "relation \"users\" does not exist" y la
+        // contraseña nunca se actualiza (ver bug de "recuperar contraseña").
         $this->db->where('id', $post['user_id']);
-        $this->db->update('users', array('password' => $post['password']));
-        $success = $this->db->affected_rows(); 
-        
+        $this->db->update('seg.users', array('password' => $post['password']));
+        $success = $this->db->affected_rows();
+
         if(!$success){
+            log_message('ERROR', '#TRAZA | #TRAZ-COMP-DNATO | USER_MODEL | updatePassword('.$post['user_id'].') >> no se pudo actualizar la contraseña');
             error_log('Unable to updatePassword('.$post['user_id'].')');
             return false;
-        }        
+        }
         return true;
-    } 
+    }
     
     /**
      * @deprecated Usar crearUsuarioAPI() en su lugar. Mantenido para rollback (Fase 4).
@@ -868,8 +908,14 @@ SQL;
         cast(seg.users.image as bytea),
         seg.users.image_name,seg.roles.*,seg.users_business.busines");
         $this->db->from('seg.users');
-        $this->db->join('seg.memberships_users mu', 'mu.email = seg.users.email', 'inner');
-        $this->db->where('mu."group" IN (' . $inList . ')', null, false);
+        // Un usuario es "de" una empresa del conectado si tiene un rol en ella (memberships_users)
+        // O si fue dado de alta para ella (users_business). Lo segundo es lo que hace visible
+        // al recién creado, que todavía no tiene roles: sin eso la lista no lo muestra y no hay
+        // desde dónde asignárselos (H-032, #464).
+        $this->db->where('(EXISTS (SELECT 1 FROM seg.memberships_users mu'
+            . ' WHERE mu.email = seg.users.email AND mu."group" IN (' . $inList . '))'
+            . ' OR EXISTS (SELECT 1 FROM seg.users_business ub'
+            . ' WHERE ub.email = seg.users.email AND ub.busines IN (' . $inList . ')))', null, false);
         $this->db->join('seg.roles', 'seg.roles.rol_id = CAST(seg.users.role AS int)', 'left');
         $this->db->join('seg.users_business', 'seg.users_business.email = seg.users.email', 'left');
         $this->db->order_by('seg.users.id', 'asc');
