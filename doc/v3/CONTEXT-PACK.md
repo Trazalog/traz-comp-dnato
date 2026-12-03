@@ -40,7 +40,7 @@ Usuario → login en Dnato (OauthLogin.php, 2 pasos: credenciales → selección
         → El JWT viaja a Claude.ai, que lo usa contra el APIM (en traz-tools)
 ```
 
-**Consola de Trazalog (propuesto, ADR-016 en `traz-tools`):** además, `Consola.php` emite con `JwtIssuer::issueConsola()` un permiso de vida corta con `usr_id` y `rol_trazalog` («experto»/«curador», resuelto de la membresía en la empresa de Trazalog) para llamar al motor de los agentes desde el servidor. No cambia el permiso de usuario ni el de máquina. Detalle en `doc/identity/token-issuance.md` §6.
+**Consola de Trazalog (ADR-016 de `traz-tools`, aceptado el 2026-12-03):** además, `Consola.php` emite con `JwtIssuer::issueConsola()` un permiso de vida corta con `usr_id` y `rol_trazalog` («experto»/«curador», resuelto de la membresía en la empresa de Trazalog) para llamar al motor de los agentes desde el servidor. No cambia el permiso de usuario ni el de máquina. Detalle en `doc/identity/token-issuance.md` §6.
 
 **Regla de oro:** Dnato es la ÚNICA fuente de verdad de qué empresa (`empr_id`) corresponde a qué usuario. Nunca aceptar `empr_id` como parámetro de entrada en ningún endpoint — siempre se resuelve server-side desde la sesión/membership del usuario autenticado.
 

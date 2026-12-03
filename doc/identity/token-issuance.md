@@ -178,7 +178,7 @@ Ver `doc/identity/jwt-keys-setup.md` — sección "Rotación de claves (procedim
 
 ## 6. Permiso de la consola de Trazalog (`token_tipo: "consola"`)
 
-> Estado: **propuesto** en ADR-016 de `traz-tools` (`doc/adr/ADR-016-permiso-consola-trazalog.md`), pendiente de aprobación. Rama `feat/AGENTE-PRUEBAS-01-consola-trazalog`.
+> Estado: **aceptado** en ADR-016 de `traz-tools` (`doc/adr/ADR-016-permiso-consola-trazalog.md`), aprobado por el PM el 2026-12-03. Rama `feat/AGENTE-PRUEBAS-01-consola-trazalog`.
 
 La consola de Trazalog (`application/controllers/Consola.php`) llama al motor de los agentes **desde el servidor de Dnato**. Para cada llamada emite un permiso nuevo con `JwtIssuer::issueConsola()`:
 
