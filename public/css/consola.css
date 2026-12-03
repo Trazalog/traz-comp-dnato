@@ -1,0 +1,19 @@
+/* Consola de Trazalog (Faustino y la curaduría). */
+.consola-barra { border-radius: 0; margin-bottom: 0; }
+.consola { padding-bottom: 60px; }
+.consola-titulo { margin: 22px 0 16px; }
+.consola .ayuda { color: #666; max-width: 760px; }
+.consola .tarjeta { display: block; padding: 16px; margin-bottom: 16px; border: 1px solid #ddd; border-radius: 6px; color: inherit; background: #fff; min-height: 120px; }
+.consola .tarjeta:hover { border-color: #337ab7; text-decoration: none; }
+.consola .tarjeta h4 { margin-top: 0; }
+.consola .chat { border: 1px solid #ddd; border-radius: 6px; padding: 12px; max-height: 460px; overflow-y: auto; background: #fafafa; }
+.consola .msj { margin: 8px 0; padding: 8px 12px; border-radius: 6px; max-width: 85%; white-space: pre-wrap; }
+.consola .msj-agente { background: #eef4fb; }
+.consola .msj-experto { background: #e9f6ec; margin-left: auto; }
+.consola .msj-sistema { background: #fff8e1; font-style: italic; }
+.consola .item { border: 1px solid #ddd; border-radius: 6px; padding: 12px; margin-bottom: 12px; background: #fff; }
+.consola .item .meta { color: #777; font-size: 12px; margin-bottom: 6px; }
+.consola .item textarea { width: 100%; }
+.consola .por-que { color: #555; font-size: 12px; }
+.consola .vacio { color: #888; font-style: italic; padding: 12px 0; }
+.consola .cargando { color: #888; }
