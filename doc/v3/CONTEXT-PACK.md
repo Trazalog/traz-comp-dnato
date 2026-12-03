@@ -40,6 +40,8 @@ Usuario → login en Dnato (OauthLogin.php, 2 pasos: credenciales → selección
         → El JWT viaja a Claude.ai, que lo usa contra el APIM (en traz-tools)
 ```
 
+**Consola de Trazalog (propuesto, ADR-016 en `traz-tools`):** además, `Consola.php` emite con `JwtIssuer::issueConsola()` un permiso de vida corta con `usr_id` y `rol_trazalog` («experto»/«curador», resuelto de la membresía en la empresa de Trazalog) para llamar al motor de los agentes desde el servidor. No cambia el permiso de usuario ni el de máquina. Detalle en `doc/identity/token-issuance.md` §6.
+
 **Regla de oro:** Dnato es la ÚNICA fuente de verdad de qué empresa (`empr_id`) corresponde a qué usuario. Nunca aceptar `empr_id` como parámetro de entrada en ningún endpoint — siempre se resuelve server-side desde la sesión/membership del usuario autenticado.
 
 ## 4. Restricciones duras — ⚠️ LA MÁS IMPORTANTE DE ESTE REPO
@@ -80,7 +82,9 @@ Usuario → login en Dnato (OauthLogin.php, 2 pasos: credenciales → selección
 ```
 application/controllers/Oauth.php       → endpoints /oauth/authorize, /oauth/token, /oauth/.well-known/jwks.json
 application/controllers/OauthLogin.php  → pantalla de login (2 pasos: credenciales, selección de empresa)
-application/libraries/JwtIssuer.php     → emisión de JWT RS256 con claim empr_id
+application/libraries/JwtIssuer.php     → emisión de JWT RS256 con claim empr_id (usuario, máquina y consola)
+application/controllers/Consola.php     → consola de Trazalog: Faustino y la curaduría (pantallas + pasamanos al motor)
+application/config/consola_trazalog.php → dirección del motor, empresa de Trazalog y roles de la consola
 application/models/OauthCode_model.php  → gestión de authorization codes (PKCE)
 application/models/User_model.php       → resolución de empr_id por usuario/grupo
 doc/identity/migrations/                → migraciones SQL (seg.oauth_codes, etc.)
