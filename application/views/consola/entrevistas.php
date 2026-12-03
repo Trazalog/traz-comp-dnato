@@ -5,6 +5,12 @@
 </p>
 
 <div id="paso-agenda">
+  <div id="abiertas-caja" style="display:none; margin-bottom: 18px;">
+    <h4>Entrevistas sin terminar</h4>
+    <p class="ayuda">Las que dejaste por la mitad. «Retomar» te lleva al punto donde quedaste.</p>
+    <div id="abiertas"></div>
+  </div>
+  <h4>Temas para contar</h4>
   <div class="form-inline" style="margin-bottom: 12px;">
     <label for="ag-industria">Industria</label>
     <select id="ag-industria" class="form-control input-sm"><option value="">Todas</option></select>
@@ -20,6 +26,7 @@
     <div style="margin-top: 8px;">
       <button id="ch-enviar" class="btn btn-primary">Enviar</button>
       <button id="ch-ordenar" class="btn btn-default">Terminé: ordená lo que conté</button>
+      <button id="ch-despues" class="btn btn-link">Seguir más tarde</button>
       <span id="ch-estado" class="cargando"></span>
     </div>
   </div>
@@ -30,6 +37,7 @@
   <p class="ayuda">Corregí lo que haga falta. «Está bien» lo manda a la validación cruzada y a la curaduría; «No va» lo descarta.</p>
   <div id="hechos"></div>
   <button id="rv-cerrar" class="btn btn-success">Cerrar la entrevista</button>
+  <button id="rv-despues" class="btn btn-link">Seguir más tarde</button>
 </div>
 
 <script>
@@ -51,6 +59,74 @@ $(function () {
       $('#agenda').removeClass('cargando').html(h + '</tbody></table>');
     }, function (m) { $('#agenda').removeClass('cargando').text(''); C.aviso(m); });
   }
+
+  var ETAPA = {
+    charla: 'Charla por la mitad',
+    ordenar: 'Falta ordenar lo que contaste',
+    revision: 'Falta revisar lo que entendió Faustino'
+  };
+
+  function cargarAbiertas() {
+    C.motor('abiertas').then(function (r) {
+      if (!r.entrevistas.length) { $('#abiertas-caja').hide(); $('#abiertas').empty(); return; }
+      var h = '<table class="table table-hover"><thead><tr><th>Tema</th><th>Empezada</th><th>Respuestas</th><th>Dónde quedó</th><th></th></tr></thead><tbody>';
+      $.each(r.entrevistas, function (_, e) {
+        h += '<tr><td><strong>' + C.esc(e.tema || 'Sin tema') + '</strong></td>'
+          + '<td>' + C.fecha(e.fec_inicio) + '</td>'
+          + '<td>' + C.esc(String(e.respuestas)) + '</td>'
+          + '<td>' + C.esc(ETAPA[e.etapa] || e.etapa)
+          + (e.etapa === 'revision' && e.por_revisar ? ' (' + C.esc(String(e.por_revisar)) + ' sin revisar)' : '') + '</td>'
+          + '<td><button class="btn btn-sm btn-primary retomar" data-sesion="' + C.esc(e.sesion_id) + '">Retomar</button></td></tr>';
+      });
+      $('#abiertas').html(h + '</tbody></table>');
+      $('#abiertas-caja').show();
+    }, function (m) { C.aviso(m); });
+  }
+
+  function volverALaAgenda() {
+    $('#paso-charla, #paso-revision').hide();
+    $('#chat, #hechos').empty();
+    sesion = null;
+    $('#paso-agenda').show();
+    cargarAbiertas(); cargarAgenda();
+  }
+
+  function mostrarHechos(hechos) {
+    if (!hechos.length) { $('#hechos').html('<p class="vacio">No encontré nada para guardar en esta charla.</p>'); return; }
+    var h = '';
+    $.each(hechos, function (_, x) {
+      var pendiente = !x.estado_validacion || x.estado_validacion === 'borrador';
+      var listo = x.estado_validacion === 'rechazado' ? '✖ Descartado' : '✔ Guardado';
+      h += '<div class="item" data-id="' + x.hecho_id + '"><textarea class="form-control" rows="3"' + (pendiente ? '' : ' disabled') + '>' + C.esc(x.contenido) + '</textarea>'
+        + '<div style="margin-top:6px">'
+        + (pendiente ? '<button class="btn btn-sm btn-success ok">Está bien</button> <button class="btn btn-sm btn-default no">No va</button> ' : '')
+        + '<span class="estado">' + (pendiente ? '' : listo) + '</span></div></div>';
+    });
+    $('#hechos').html(h);
+  }
+
+  $('#abiertas').on('click', '.retomar', function () {
+    var $b = $(this).prop('disabled', true).text('Abriendo…');
+    C.motor('retomar', { query: { sesion_id: $(this).data('sesion') } }).then(function (r) {
+      sesion = r.sesion_id;
+      $('#paso-agenda').hide();
+      $('#chat').empty();
+      $('#ch-tema').text('Tema: ' + (r.tema || 'Sin tema'));
+      $.each(r.charla, function (_, m) { msj(m.rol, m.texto); });
+      if (r.etapa === 'revision') {
+        $('#paso-revision').show();
+        mostrarHechos(r.hechos);
+      } else {
+        $('#paso-charla').show();
+        if (r.etapa === 'ordenar') { ordenar(); } else { $('#ch-respuesta').focus(); }
+      }
+    }, function (m) { $b.prop('disabled', false).text('Retomar'); C.aviso(m); });
+  });
+
+  $('#ch-despues, #rv-despues').on('click', function () {
+    C.aviso('Quedó guardada: la encontrás en «Entrevistas sin terminar».', 'success');
+    volverALaAgenda();
+  });
 
   function msj(rol, texto) {
     $('#chat').append('<div class="msj msj-' + rol + '">' + C.esc(texto) + '</div>');
@@ -88,14 +164,7 @@ $(function () {
     C.motor('estructurar', { query: { sesion_id: sesion } }).then(function (r) {
       ocupado(false);
       $('#paso-charla').hide(); $('#paso-revision').show();
-      if (!r.hechos.length) { $('#hechos').html('<p class="vacio">No encontré nada para guardar en esta charla.</p>'); return; }
-      var h = '';
-      $.each(r.hechos, function (_, x) {
-        h += '<div class="item" data-id="' + x.hecho_id + '"><textarea class="form-control" rows="3">' + C.esc(x.contenido) + '</textarea>'
-          + '<div style="margin-top:6px"><button class="btn btn-sm btn-success ok">Está bien</button> '
-          + '<button class="btn btn-sm btn-default no">No va</button> <span class="estado"></span></div></div>';
-      });
-      $('#hechos').html(h);
+      mostrarHechos(r.hechos);
     }, function (m) { ocupado(false); C.aviso(m); });
   }
   $('#ch-ordenar').on('click', ordenar);
@@ -115,8 +184,8 @@ $(function () {
     var $b = $(this).prop('disabled', true);
     C.motor('cerrar', { query: { sesion_id: sesion } }).then(function (r) {
       C.aviso('Listo: quedaron ' + r.hechos_validados + ' cosas para la validación cruzada y la curaduría. ¡Gracias!', 'success');
-      $('#paso-revision').hide(); $('#hechos').empty(); $b.prop('disabled', false);
-      $('#paso-agenda').show(); sesion = null; cargarAgenda();
+      $b.prop('disabled', false);
+      volverALaAgenda();
     }, function (m) { $b.prop('disabled', false); C.aviso(m); });
   });
 
@@ -124,6 +193,7 @@ $(function () {
     $('#ag-industria').append(C.opciones(y.industrias, C.INDUSTRIAS));
   });
   $('#ag-industria').on('change', cargarAgenda);
+  cargarAbiertas();
   cargarAgenda();
 });
 </script>

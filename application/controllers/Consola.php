@@ -22,7 +22,8 @@ class Consola extends CI_Controller
     /**
      * Acciones que la pantalla le puede pedir al motor.
      * nombre => array(método, ruta, rol mínimo, parámetros de la dirección permitidos)
-     * En la ruta, {id} es un número y {sesion} se pasa como parámetro.
+     * En la ruta, {id} es un número y {sesion} es el identificador de la
+     * entrevista, que llega como parámetro sesion_id y va dentro de la ruta.
      */
     private $acciones = array(
         'yo'              => array('GET',  '/trazalog/yo', 'experto', array()),
@@ -34,6 +35,8 @@ class Consola extends CI_Controller
         'documentos'      => array('GET',  '/trazalog/documentos', 'experto', array()),
         'documento_subir' => array('POST', '/trazalog/documentos', 'experto', array()),
         'agenda'          => array('GET',  '/trazalog/entrevista/agenda', 'experto', array('limite', 'vertical')),
+        'abiertas'        => array('GET',  '/trazalog/entrevista/abiertas', 'experto', array()),
+        'retomar'         => array('GET',  '/trazalog/entrevista/{sesion}', 'experto', array()),
         'iniciar'         => array('POST', '/trazalog/entrevista/iniciar', 'experto', array()),
         'responder'       => array('POST', '/trazalog/entrevista/responder', 'experto', array()),
         'estructurar'     => array('POST', '/trazalog/entrevista/estructurar', 'experto', array('sesion_id')),
@@ -156,6 +159,14 @@ class Consola extends CI_Controller
                 return $this->_json(400, array('detail' => 'Falta el número.'));
             }
             $ruta = str_replace('{id}', (string) (int) $id, $ruta);
+        }
+
+        if (strpos($ruta, '{sesion}') !== false) {
+            $sesion = (string) $this->input->get('sesion_id', TRUE);
+            if (!preg_match('/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/', $sesion)) {
+                return $this->_json(400, array('detail' => 'Sesión inválida.'));
+            }
+            $ruta = str_replace('{sesion}', strtolower($sesion), $ruta);
         }
 
         $query = array();
