@@ -1,8 +1,8 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
 <p class="ayuda">
   Son los temas que Faustino les pregunta a los expertos, <strong>del primero al último</strong>.
-  El sistema propone el orden: sube un tema cuando los equipos de ese tipo piden mucho mantenimiento en los
-  clientes, o cuando los agentes no supieron responder preguntas sobre eso. Si movés un tema con las flechas,
+  El sistema propone el orden: sube un tema cuando los agentes no supieron responder preguntas sobre eso
+  (se recalcula una vez por día). Si movés un tema con las flechas,
   queda fijo ahí hasta que toques «Liberar».
 </p>
 
