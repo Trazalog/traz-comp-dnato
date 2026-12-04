@@ -96,19 +96,29 @@ $(function () {
     return x;
   }
 
-  function fijar(i, valor) {
-    C.motor('tema_orden', { id: filas[i].tema_id, cuerpo: { prioridad_manual: valor } }).then(cargar, C.aviso);
+  /* Cada acción dice lo que hizo: si no, quedaba a la vista el aviso anterior
+     («Tema agregado a la agenda.») después de mover o liberar (prueba en navegador 2026-12-04, F52). */
+  function fijar(i, valor, texto) {
+    var nombre = filas[i].nombre;
+    C.motor('tema_orden', { id: filas[i].tema_id, cuerpo: { prioridad_manual: valor } }).then(function () {
+      C.aviso('«' + nombre + '»: ' + texto, 'success'); cargar();
+      /* ⤒ y Liberar lo mueven lejos: se sube para que se vea el aviso (y, con ⤒, el tema). */
+      if (valor === null || i > 0 && valor > filas[0].orden) { $('html, body').animate({ scrollTop: 0 }, 200); }
+    }, C.aviso);
   }
 
   /* ⤒: un punto por encima del primero de la lista (prueba en navegador 2026-12-03:
      subir un tema nuevo del puesto 25 al 1 eran 24 clics). */
-  $('#temas').on('click', '.primero', function () { fijar($(this).data('i'), redondo(filas[0].orden + 1)); });
-  $('#temas').on('click', '.subir', function () { var i = $(this).data('i'); fijar(i, nuevoOrden(i, -1)); });
-  $('#temas').on('click', '.bajar', function () { var i = $(this).data('i'); fijar(i, nuevoOrden(i, +1)); });
-  $('#temas').on('click', '.liberar', function () { fijar($(this).data('i'), null); });
+  $('#temas').on('click', '.primero', function () { fijar($(this).data('i'), redondo(filas[0].orden + 1), 'lo pasaste al primer lugar y queda fijo ahí.'); });
+  $('#temas').on('click', '.subir', function () { var i = $(this).data('i'); fijar(i, nuevoOrden(i, -1), 'subió un lugar y queda fijo ahí.'); });
+  $('#temas').on('click', '.bajar', function () { var i = $(this).data('i'); fijar(i, nuevoOrden(i, +1), 'bajó un lugar y queda fijo ahí.'); });
+  $('#temas').on('click', '.liberar', function () { fijar($(this).data('i'), null, 'vuelve al lugar que propone el sistema.'); });
   $('#temas').on('click', '.archivar, .reactivar', function () {
-    var t = filas[$(this).data('i')];
-    C.motor('tema_archivar', { id: t.tema_id, cuerpo: { archivar: $(this).hasClass('archivar') } }).then(cargar, C.aviso);
+    var t = filas[$(this).data('i')], archivar = $(this).hasClass('archivar');
+    C.motor('tema_archivar', { id: t.tema_id, cuerpo: { archivar: archivar } }).then(function () {
+      C.aviso('«' + t.nombre + '»: ' + (archivar ? 'archivado. Faustino ya no lo pregunta.' : 'volvió a la agenda.'), 'success'); cargar();
+      $('html, body').animate({ scrollTop: 0 }, 200);
+    }, C.aviso);
   });
   $('#temas').on('click', '.editar', function () {
     var t = filas[$(this).data('i')];
