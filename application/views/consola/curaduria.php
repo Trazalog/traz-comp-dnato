@@ -59,8 +59,13 @@ $(function () {
 
       var h = '';
       $.each(r.hechos, function (_, x) {
-        h += '<div class="item" data-tipo="hecho" data-id="' + x.id + '">' + meta(x, C.esc(ESTADOS[x.estado] || x.estado))
+        /* «Depende» no cambia el estado en el motor: sin esto decía «Revisado por el experto»
+           aunque otro hubiera opinado, y no avisaba que conviene revisarla (prueba en navegador 2026-12-04, F30). */
+        var ops = x.opiniones || [], dudas = $.grep(ops, function (o) { return o.veredicto === 'matiza' || o.veredicto === 'discrepa'; });
+        var est = (x.estado === 'validado_experto' && ops.length) ? 'en_validacion_cruzada' : x.estado;
+        h += '<div class="item" data-tipo="hecho" data-id="' + x.id + '">' + meta(x, C.esc(ESTADOS[est] || est))
           + (x.revisar ? '<div class="alert alert-warning revisar">⚠️ Faustino lo marcó para revisar: ' + C.esc(x.revisar) + '</div>' : '')
+          + (dudas.length ? '<div class="alert alert-warning revisar">⚠️ Otro experto dijo «Depende» o «No coincido»: conviene revisarla antes de aprobar. Podés ajustar el texto.</div>' : '')
           + '<textarea class="form-control texto" rows="3">' + C.esc(x.contenido) + '</textarea>' + opiniones(x.opiniones) + acciones(true) + '</div>';
       });
       $('#t-hechos').html(h || vacio('No hay entrevistas esperando.'));
@@ -76,8 +81,9 @@ $(function () {
 
       h = '';
       $.each(r.candidatos, function (_, x) {
-        var visto = x.veces_observado ? 'visto ' + C.esc(x.veces_observado) + ' veces' : '';
-        if (x.empresas_vistas) { visto += (visto ? ', ' : '') + 'en ' + C.esc(x.empresas_vistas) + ' empresas'; }
+        var veces = Number(x.veces_observado), emp = Number(x.empresas_vistas);
+        var visto = veces ? (veces === 1 ? 'visto una vez' : 'visto ' + veces + ' veces') : '';
+        if (emp) { visto += (visto ? ', ' : '') + (emp === 1 ? 'en una empresa' : 'en ' + emp + ' empresas'); }
         h += '<div class="item" data-tipo="candidato" data-id="' + x.id + '">' + meta(x, visto)
           + '<textarea class="form-control texto" rows="3">' + C.esc(x.contenido) + '</textarea>' + acciones(true) + '</div>';
       });

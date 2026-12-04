@@ -37,7 +37,11 @@ $(function () {
     $i.find('button').prop('disabled', true);
     C.motor('opinar', { cuerpo: cuerpo }).then(function () {
       $i.find('.estado').text('✔ Gracias');
-      $i.fadeOut(1200);
+      /* Al opinar sobre la última, el mismo cartel que al entrar sin nada (prueba en navegador 2026-12-04, F29). */
+      $i.fadeOut(1200, function () {
+        $i.remove();
+        if (!$('#lista .item').length) { $('#lista').html('<p class="vacio">No hay nada esperando tu opinión. ¡Gracias!</p>'); }
+      });
     }, function (m) { $i.find('button').prop('disabled', false); C.aviso(m); });
   });
 
