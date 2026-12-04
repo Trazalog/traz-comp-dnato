@@ -4,16 +4,17 @@
  * Se carga desde views/header.php SOLO cuando el usuario entra por un dominio
  * de Pirkai (application/config/marcas.php). Con el dominio de Trazalog no se carga.
  *
- * ⚠ Colores PROVISORIOS, los mismos que lib/marcas/pirkai/marca.css de traz-tools.
- *   Si se cambian, cambiarlos en los dos archivos.
+ * Colores: paleta oficial de https://www.pirkai.net/ (assets/css/pirkia.css),
+ * los mismos que lib/marcas/pirkai/marca.css de traz-tools. Si se cambian,
+ * cambiarlos en los dos archivos.
  *
  * No se tocan los colores de mensajes de error, aviso y éxito.
  */
 
 body[data-marca="pirkai"] {
-    --marca-primario: #0f766e;
-    --marca-primario-oscuro: #115e59;
-    --marca-lateral: #134e4a;
+    --marca-primario: #C8622A;        /* --pk-cobre */
+    --marca-primario-oscuro: #A44E1F; /* --pk-cobre-oscuro */
+    --marca-lateral: #1C2023;         /* --pk-noche: paneles oscuros */
 }
 
 /* Botones principales */
@@ -63,7 +64,7 @@ body[data-marca="pirkai"] .register-right {
     background-color: var(--marca-lateral) !important;
 }
 
-/* Logo provisorio en SVG: que no se deforme */
+/* Logo en SVG: que no se deforme */
 body[data-marca="pirkai"] .tz-login__logo,
 body[data-marca="pirkai"] .tz-sel__logo,
 body[data-marca="pirkai"] .logo-container img {

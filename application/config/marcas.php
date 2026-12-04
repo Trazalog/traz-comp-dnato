@@ -29,9 +29,9 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 | Los mails (bienvenida, activación, recupero) NO cambian de marca: quedan
 | fuera del alcance de REQ-019.
 |
-| ⚠ Valores de pirkai PROVISORIOS: logo de texto y colores elegidos sin
-|   definición del dueño del producto. Reemplazar los archivos de
-|   public/marcas/pirkai/ manteniendo los nombres.
+| Logo, ícono y colores de pirkai salen de https://www.pirkai.net/ (REQ-019 en
+| traz-tools). Para cambiarlos, reemplazar los archivos de public/marcas/pirkai/
+| manteniendo los nombres.
 */
 
 $config['marcas'] = array(
