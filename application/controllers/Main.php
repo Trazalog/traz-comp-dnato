@@ -1638,6 +1638,15 @@ class Main extends CI_Controller {
 			$this->session->unset_userdata('login_csrf');
 
 			log_message('INFO', '#TRAZA|MAIN|_finalizarLogin() >> sesión abierta. email=' . $userInfo->email . ' empr_id=' . $empresa->empr_id);
+
+			// Si se llegó al login desde la consola de Trazalog (Consola::_quien),
+			// se vuelve ahí. Solo a direcciones de la consola de este mismo Dnato.
+			$volver = (string) $this->session->userdata('volver_a');
+			$this->session->unset_userdata('volver_a');
+			if ($volver !== '' && strpos($volver, base_url() . 'consola') === 0) {
+					redirect($volver);
+					return;
+			}
 			redirect(DE);
 	}
 
