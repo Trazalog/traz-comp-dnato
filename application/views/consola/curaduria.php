@@ -14,7 +14,7 @@
   <div class="tab-pane active" id="t-hechos"><div class="cargando">Buscando…</div></div>
   <div class="tab-pane" id="t-documentos"><div class="cargando">Buscando…</div></div>
   <div class="tab-pane" id="t-candidatos">
-    <p class="ayuda">Prácticas que Quirqui y Kuntur vieron funcionar en las operaciones de los clientes. Revisá que no quede ningún dato de un cliente antes de aprobar.</p>
+    <p class="ayuda">Lo que Quirqui y Kuntur aprendieron en los clientes: prácticas que vieron funcionar y cosas que los usuarios les contaron de cómo trabaja su empresa. Si lo aprobás, pasa a valer para <strong>todos los clientes de esa industria</strong>; si lo descartás, sigue valiendo solo para la empresa que lo contó. Revisá que no quede ningún dato de un cliente antes de aprobar.</p>
     <div id="l-candidatos"><div class="cargando">Buscando…</div></div>
   </div>
 </div>
@@ -24,9 +24,21 @@ $(function () {
   var C = window.Consola;
   var ESTADOS = { validado_experto: 'Revisado por el experto', en_validacion_cruzada: 'Con opiniones de otros expertos', zona_gris: 'Los expertos no coinciden' };
 
+  /* Lo que contó un usuario de un cliente llega como «quirqui:usuario» (ADR-017):
+     se muestra quién lo anotó, sin el usuario del cliente (prueba en navegador 2026-12-07, H-69). */
+  var AGENTES = { quirqui: 'Quirqui', kuntur: 'Kuntur' };
+  function quien(x) {
+    var m = /^(quirqui|kuntur):/.exec(String(x.propuesto_por || ''));
+    if (x.origen === 'aprendizaje' || m) {
+      var ev = x.evidencia || {};
+      return ' · lo contó un usuario de un cliente' + (m ? ' a ' + AGENTES[m[1]] : '')
+        + (ev.sobre ? ' (sobre: ' + C.esc(ev.sobre) + ')' : '');
+    }
+    return x.propuesto_por ? ' · propuso: ' + C.esc(x.propuesto_por) : '';
+  }
   function meta(x, extra) {
     return '<div class="meta">' + C.esc(C.INDUSTRIAS[x.vertical] || x.vertical) + ' · ' + C.esc(C.MODULOS[x.modulo] || x.modulo)
-      + (x.tema ? ' · tema: ' + C.esc(x.tema) : '') + (x.propuesto_por ? ' · propuso: ' + C.esc(x.propuesto_por) : '')
+      + (x.tema ? ' · tema: ' + C.esc(x.tema) : '') + quien(x)
       + ' · ' + C.fecha(x.fec_alta) + (extra ? ' · ' + extra : '') + '</div>';
   }
 
