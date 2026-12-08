@@ -48,6 +48,13 @@ class Consola extends CI_Controller
         'aprobar'         => array('POST', '/trazalog/curaduria/aprobar', 'curador', array()),
         'descartar'       => array('POST', '/trazalog/curaduria/descartar', 'curador', array()),
         'feedback'        => array('GET',  '/trazalog/feedback', 'curador', array('limite')),
+        // Entrevista inicial de Kuntur (D-107): las preguntas que contesta el
+        // administrador de cada empresa. Las edita solo el curador.
+        'preguntas'        => array('GET',  '/trazalog/entrevista-inicial', 'curador', array()),
+        'pregunta_alta'    => array('POST', '/trazalog/entrevista-inicial', 'curador', array()),
+        'pregunta_editar'  => array('PUT',  '/trazalog/entrevista-inicial/{clave}', 'curador', array()),
+        'pregunta_activa'  => array('POST', '/trazalog/entrevista-inicial/{clave}/activa', 'curador', array()),
+        'pregunta_orden'   => array('POST', '/trazalog/entrevista-inicial/{clave}/orden', 'curador', array()),
     );
 
     /** Pantallas: nombre => array(título, rol mínimo) */
@@ -58,6 +65,7 @@ class Consola extends CI_Controller
         'validacion'  => array('Validación cruzada', 'experto'),
         'curaduria'   => array('Curaduría', 'curador'),
         'feedback'    => array('Feedback', 'curador'),
+        'entrevista_inicial' => array('Entrevista inicial', 'curador'),
     );
 
     public function __construct()
@@ -80,6 +88,7 @@ class Consola extends CI_Controller
     public function validacion()  { $this->_pantalla('validacion'); }
     public function curaduria()   { $this->_pantalla('curaduria'); }
     public function feedback()    { $this->_pantalla('feedback'); }
+    public function entrevista_inicial() { $this->_pantalla('entrevista_inicial'); }
 
     /**
      * Arma una pantalla después de controlar quién entra.
@@ -159,6 +168,13 @@ class Consola extends CI_Controller
                 return $this->_json(400, array('detail' => 'Falta el número.'));
             }
             $ruta = str_replace('{id}', (string) (int) $id, $ruta);
+        }
+
+        if (strpos($ruta, '{clave}') !== false) {
+            if ($id === null || !preg_match('/^[a-z][a-z0-9_]{1,40}$/', (string) $id)) {
+                return $this->_json(400, array('detail' => 'Falta la pregunta.'));
+            }
+            $ruta = str_replace('{clave}', (string) $id, $ruta);
         }
 
         if (strpos($ruta, '{sesion}') !== false) {
