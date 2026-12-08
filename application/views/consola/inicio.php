@@ -11,6 +11,7 @@ $explica = array(
   'validacion'  => array('fa-users', 'Opiná sobre lo que contaron otros expertos: si coincide, si no, o si depende.'),
   'curaduria'   => array('fa-check-square-o', 'Todo lo que espera aprobación: entrevistas, documentos y lo que aprendieron Quirqui y Kuntur en los clientes.'),
   'feedback'    => array('fa-thumbs-o-down', 'Las respuestas de los agentes que a los usuarios de los clientes no les sirvieron.'),
+  'entrevista_inicial' => array('fa-question-circle', 'Las preguntas que Kuntur le hace al administrador de cada empresa la primera vez. Vale para todas las empresas.'),
 );
 ?>
 <div class="row">
