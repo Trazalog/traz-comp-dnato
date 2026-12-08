@@ -173,3 +173,23 @@ WSO2 puede consumir este endpoint para validar firmas automáticamente sin gesti
 ## 5. Rotación de claves de firma
 
 Ver `doc/identity/jwt-keys-setup.md` — sección "Rotación de claves (procedimiento manual — MVP)".
+
+---
+
+## 6. Permiso de la consola de Trazalog (`token_tipo: "consola"`)
+
+> Estado: **aceptado** en ADR-016 de `traz-tools` (`doc/adr/ADR-016-permiso-consola-trazalog.md`), aprobado por el PM el 2026-12-03. Rama `feat/AGENTE-PRUEBAS-01-consola-trazalog`.
+
+La consola de Trazalog (`application/controllers/Consola.php`) llama al motor de los agentes **desde el servidor de Dnato**. Para cada llamada emite un permiso nuevo con `JwtIssuer::issueConsola()`:
+
+| Claim | Valor |
+|---|---|
+| `empr_id` | la empresa de Trazalog (`consola_empresa_trazalog`, en DEV 9000). La consola exige que la sesión sea de esa empresa |
+| `usr_id` | `seg.users.id` del usuario de la sesión. El motor lo usa para saber qué experto es |
+| `rol_trazalog` | `experto` o `curador`, resuelto en la base por `Consola_model::rolDe()`: rol «Experto Trazalog» o «Curador Trazalog» de la membresía en la empresa de Trazalog |
+| `token_tipo` | `consola` |
+| `exp` | `iat` + `consola_ttl` (300 s) |
+| resto | igual que el permiso de usuario (`iss`, `aud`, `azp`, `sub`, `email`, `role`, `groupBpm`) |
+
+- El permiso **nunca llega al navegador**: la pantalla habla con `consola/motor/<acción>` y el servidor de Dnato hace la llamada al motor.
+- El permiso de usuario de siempre (`issue()`) y el de máquina (`issueMaquina()`) **no cambian**.

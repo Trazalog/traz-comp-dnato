@@ -1,0 +1,29 @@
+/* Consola de Trazalog (Faustino y la curaduría). */
+.consola-barra { border-radius: 0; margin-bottom: 0; }
+.consola { padding-bottom: 60px; }
+.consola-titulo { margin: 22px 0 16px; }
+.consola .ayuda { color: #666; max-width: 760px; }
+.consola .tarjeta { display: block; padding: 16px; margin-bottom: 16px; border: 1px solid #ddd; border-radius: 6px; color: inherit; background: #fff; min-height: 120px; }
+.consola .tarjeta:hover { border-color: #337ab7; text-decoration: none; }
+.consola .tarjeta h4 { margin-top: 0; }
+.consola .chat { border: 1px solid #ddd; border-radius: 6px; padding: 12px; max-height: 460px; overflow-y: auto; background: #fafafa; }
+.consola .msj { margin: 8px 0; padding: 8px 12px; border-radius: 6px; max-width: 85%; white-space: pre-wrap; }
+.consola .msj-agente { background: #eef4fb; }
+.consola .msj-experto { background: #e9f6ec; margin-left: auto; }
+.consola .msj-sistema { background: #fff8e1; font-style: italic; }
+.consola .item { border: 1px solid #ddd; border-radius: 6px; padding: 12px; margin-bottom: 12px; background: #fff; }
+.consola .item .meta { color: #777; font-size: 12px; margin-bottom: 6px; }
+.consola .item textarea { width: 100%; }
+.consola .por-que { color: #555; font-size: 12px; }
+.consola .vacio { color: #888; font-style: italic; padding: 12px 0; }
+.consola .cargando { color: #888; }
+
+/* Opiniones de la validación cruzada en Curaduría */
+.consola .opiniones { list-style: none; padding: 0; margin: 8px 0; font-size: 13px; }
+.consola .opiniones.vacio { color: #999; font-size: 12px; margin: 6px 0; }
+.consola .opiniones li { margin-bottom: 4px; }
+.consola .veredicto { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; color: #fff; background: #777; }
+.consola .veredicto.ok { background: #3c9a3c; }
+.consola .veredicto.depende { background: #e08a1e; }
+.consola .veredicto.no { background: #d9363e; }
+.consola .revisar { padding: 6px 10px; margin-bottom: 6px; font-size: 13px; }
