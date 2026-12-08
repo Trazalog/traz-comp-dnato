@@ -84,7 +84,7 @@ $(function () {
           + (p.activa ? '' : ' <span class="label label-default">apagada</span>')
           + '<div class="por-que">' + C.esc(p.para_que || '') + '</div></td>'
           + '<td>' + respuestaDe(p) + '</td>'
-          + '<td class="por-que">' + C.esc(p.editado_por === 'sistema' ? 'Por defecto' : (p.editado_por || '')) + '<br>' + C.esc(p.fec_mod || '') + '</td>'
+          + '<td class="por-que">' + C.esc(p.editado_por === 'sistema' ? 'Por defecto' : (p.editado_por || '')) + '<br>' + C.fecha(p.fec_mod) + '</td>'
           + '<td style="white-space:nowrap">';
         if (p.activa) {
           h += '<button class="btn btn-xs btn-default subir" data-i="' + i + '" title="Más arriba"' + (n === 0 ? ' disabled' : '') + '>↑</button> '
