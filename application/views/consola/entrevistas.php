@@ -123,7 +123,7 @@ $(function () {
     cargarAbiertas(); cargarAgenda();
   }
 
-  // --- Faustino a la vista: estado de ánimo y sonidos (pedido del PM 2026-12-14) ---
+  /* --- Faustino a la vista: estado de ánimo y sonidos (pedido del PM 2026-12-14) --- */
   var IMG = <?php echo json_encode(base_url() . 'public/img/agentes/faustino/'); ?>;
   var ANIMO = {
     saludo: '¡Hola! Contame con tus palabras.',
@@ -165,8 +165,8 @@ $(function () {
     try { window.localStorage.setItem(SONIDOS, JSON.stringify(sonidos)); } catch (e) { /* vale para esta vez */ }
   });
 
-  // --- de a una pregunta, con Anterior y Siguiente ---
-  // turnos: [{pregunta, respuesta}]; el último puede no tener respuesta todavía.
+  /* --- de a una pregunta, con Anterior y Siguiente --- */
+  /* turnos: [{pregunta, respuesta}]; el último puede no tener respuesta todavía. */
   var turnos = [], pos = 0;
   function armarTurnos(charla) {
     turnos = [];
@@ -324,7 +324,7 @@ $(function () {
       mostrarHechos(r.hechos);
     }, function (m) { ocupado(false); animo('alerta'); C.aviso(m); });
     };
-    // Si estaba corrigiendo una respuesta y no la guardó, primero se guarda.
+    /* Si estaba corrigiendo una respuesta y no la guardó, primero se guarda. */
     if (cambiada()) { guardarCambio().then(seguir, function (m) { C.aviso(m); }); } else { seguir(); }
   }
   $('#ch-ordenar').on('click', ordenar);
