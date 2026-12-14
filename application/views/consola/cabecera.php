@@ -17,6 +17,8 @@
         <?php } ?>
       </ul>
       <ul class="nav navbar-nav navbar-right">
+        <li><a href="#" class="consola-letra" data-paso="-1" title="Letra más chica">A−</a></li>
+        <li><a href="#" class="consola-letra" data-paso="1" title="Letra más grande">A+</a></li>
         <li><a><i class="fa fa-user"></i> <?php echo html_escape($nombre); ?>
           · <?php echo $rol === 'curador' ? 'Curador Trazalog' : 'Experto Trazalog'; ?></a></li>
         <li><a href="<?php echo base_url() . 'main/logout'; ?>">Salir</a></li>

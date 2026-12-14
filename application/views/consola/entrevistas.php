@@ -20,14 +20,46 @@
 
 <div id="paso-charla" style="display:none">
   <h4 id="ch-tema"></h4>
-  <div id="chat" class="chat"></div>
-  <div style="margin-top: 10px;">
-    <textarea id="ch-respuesta" class="form-control" rows="4" placeholder="Escribí tu respuesta… (Ctrl + Enter para enviar)"></textarea>
-    <div style="margin-top: 8px;">
-      <button id="ch-enviar" class="btn btn-primary">Enviar</button>
-      <button id="ch-ordenar" class="btn btn-default">Terminé: ordená lo que conté</button>
-      <button id="ch-despues" class="btn btn-link">Seguir más tarde</button>
-      <span id="ch-estado" class="cargando"></span>
+  <!-- Pedido del PM 2026-12-14: Faustino a la vista, con su estado de ánimo y sonidos,
+       de a una pregunta, y Anterior / Siguiente para corregir lo ya contestado. -->
+  <div class="entrevista">
+    <div class="fau-lado">
+      <img id="fau-av" class="fau-av" alt="Faustino" data-estado="saludo"
+           src="<?php echo base_url() . 'public/img/agentes/faustino/saludo.webp'; ?>">
+      <div>
+        <div class="fau-nombre">Faustino</div>
+        <div id="fau-animo" class="fau-animo" aria-live="polite"></div>
+        <div class="fau-sonido">
+          <a href="#" id="fau-sonido-btn" title="Sonidos">🔊 Sonidos</a>
+          <div id="fau-sonido-cfg" style="display:none">
+            <label><input type="checkbox" data-sonido="pregunta"> Al preguntar</label>
+            <label><input type="checkbox" data-sonido="pensar"> Mientras piensa</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="fau-cuerpo">
+      <div class="fau-nav">
+        <button id="ch-anterior" class="btn btn-default btn-sm">◀ Anterior</button>
+        <span id="ch-paso" class="fau-paso"></span>
+        <button id="ch-siguiente" class="btn btn-default btn-sm">Siguiente ▶</button>
+      </div>
+      <div id="ch-pregunta" class="fau-pregunta"></div>
+      <div id="ch-editando" class="fau-editando" style="display:none">
+        Ya contestaste esta pregunta. Si cambiás la respuesta, tocá «Guardar cambio»: lo que contaste después queda igual.
+      </div>
+      <textarea id="ch-respuesta" class="form-control" rows="5" placeholder="Escribí tu respuesta… (Ctrl + Enter para enviar)"></textarea>
+      <div style="margin-top: 10px;">
+        <button id="ch-enviar" class="btn btn-primary">Enviar</button>
+        <button id="ch-guardar" class="btn btn-primary" style="display:none">Guardar cambio</button>
+        <button id="ch-ordenar" class="btn btn-default">Terminé: ordená lo que conté</button>
+        <button id="ch-despues" class="btn btn-link">Seguir más tarde</button>
+        <span id="ch-estado" class="cargando"></span>
+      </div>
+      <details class="fau-toda">
+        <summary>Ver toda la charla</summary>
+        <div id="chat" class="chat" style="margin-top:8px"></div>
+      </details>
     </div>
   </div>
 </div>
@@ -86,9 +118,117 @@ $(function () {
   function volverALaAgenda() {
     $('#paso-charla, #paso-revision').hide();
     $('#chat, #hechos').empty();
-    sesion = null;
+    sesion = null; turnos = []; pos = 0;
     $('#paso-agenda').show();
     cargarAbiertas(); cargarAgenda();
+  }
+
+  // --- Faustino a la vista: estado de ánimo y sonidos (pedido del PM 2026-12-14) ---
+  var IMG = <?php echo json_encode(base_url() . 'public/img/agentes/faustino/'); ?>;
+  var ANIMO = {
+    saludo: '¡Hola! Contame con tus palabras.',
+    escuchando: 'Te escucho…',
+    pensando: 'Pensando la próxima pregunta…',
+    hablando: '',
+    despedida: '¡Gracias por contarme!',
+    alerta: 'Algo no salió bien.'
+  };
+  var hablandoHasta = null;
+  function animo(e) {
+    clearTimeout(hablandoHasta);
+    $('#fau-av').attr({ 'data-estado': e, src: IMG + e + '.webp' });
+    $('#fau-animo').text(ANIMO[e] || '');
+    if (e === 'hablando') { hablandoHasta = setTimeout(function () { animo('escuchando'); }, 2500); }
+  }
+  var SONIDOS = 'consola-faustino-sonidos', sonidos = { pregunta: true, pensar: true }, audio = null;
+  try { $.extend(sonidos, JSON.parse(window.localStorage.getItem(SONIDOS) || '{}')); } catch (e) { /* por defecto */ }
+  function tono(notas) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      notas.forEach(function (n) {
+        var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + n[1];
+        o.frequency.value = n[0]; o.type = 'sine';
+        g.gain.setValueAtTime(n[3] || 0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + n[2]);
+        o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + n[2]);
+      });
+    } catch (e) { /* sin sonido */ }
+  }
+  var SONIDO = {
+    pregunta: function () { if (sonidos.pregunta) { tono([[523, 0, .14], [659, .12, .14], [784, .24, .22]]); } },
+    pensar: function () { if (sonidos.pensar) { tono([[392, 0, .08, .03]]); } },
+    gracias: function () { if (sonidos.pregunta) { tono([[784, 0, .14], [659, .12, .14], [523, .24, .25]]); } }
+  };
+  $('#fau-sonido-cfg input').each(function () { this.checked = !!sonidos[$(this).data('sonido')]; });
+  $('#fau-sonido-btn').on('click', function (e) { e.preventDefault(); $('#fau-sonido-cfg').toggle(); });
+  $('#fau-sonido-cfg').on('change', 'input', function () {
+    sonidos[$(this).data('sonido')] = this.checked;
+    try { window.localStorage.setItem(SONIDOS, JSON.stringify(sonidos)); } catch (e) { /* vale para esta vez */ }
+  });
+
+  // --- de a una pregunta, con Anterior y Siguiente ---
+  // turnos: [{pregunta, respuesta}]; el último puede no tener respuesta todavía.
+  var turnos = [], pos = 0;
+  function armarTurnos(charla) {
+    turnos = [];
+    $.each(charla, function (_, m) {
+      if (m.rol === 'agente') { turnos.push({ pregunta: m.texto, respuesta: null }); }
+      else if (m.rol === 'experto' && turnos.length) { turnos[turnos.length - 1].respuesta = m.texto; }
+    });
+    pos = Math.max(0, turnos.length - 1);
+  }
+  function pendiente() { return turnos.length && turnos[turnos.length - 1].respuesta === null; }
+  function mostrarTurno() {
+    var t = turnos[pos] || { pregunta: '', respuesta: null }, ya = t.respuesta !== null;
+    $('#ch-pregunta').text(t.pregunta);
+    $('#ch-paso').text('Pregunta ' + (pos + 1) + ' de ' + turnos.length);
+    $('#ch-respuesta').val(ya ? t.respuesta : (t.borrador || ''));
+    $('#ch-editando').toggle(ya);
+    $('#ch-enviar').toggle(!ya);
+    $('#ch-guardar').toggle(ya);
+    $('#ch-anterior').prop('disabled', pos === 0);
+    $('#ch-siguiente').prop('disabled', pos >= turnos.length - 1);
+    $('#ch-respuesta').focus();
+  }
+  function cambiada() {
+    var t = turnos[pos];
+    return t && t.respuesta !== null && $.trim($('#ch-respuesta').val()) !== t.respuesta;
+  }
+  function guardarCambio() {
+    var t = turnos[pos], texto = $.trim($('#ch-respuesta').val());
+    if (!texto) { return $.Deferred().reject('La respuesta no puede quedar vacía.').promise(); }
+    ocupado(true, 'Guardando…');
+    return C.motor('corregir', { cuerpo: { sesion_id: sesion, numero: pos + 1, respuesta: texto } }).then(function () {
+      ocupado(false);
+      t.respuesta = texto;
+      repintarCharla();
+      C.aviso('Cambio guardado.', 'success');
+    }, function (m) { ocupado(false); animo('alerta'); return $.Deferred().reject(m).promise(); });
+  }
+  function ir(nuevo) {
+    var t = turnos[pos];
+    if (t && t.respuesta === null) { t.borrador = $('#ch-respuesta').val(); }
+    var seguir = function () { pos = nuevo; mostrarTurno(); };
+    if (cambiada()) { guardarCambio().then(seguir, function (m) { C.aviso(m); }); } else { seguir(); }
+  }
+  $('#ch-anterior').on('click', function () { if (pos > 0) { ir(pos - 1); } });
+  $('#ch-siguiente').on('click', function () { if (pos < turnos.length - 1) { ir(pos + 1); } });
+  $('#ch-guardar').on('click', function () { guardarCambio().then(null, function (m) { C.aviso(m); }); });
+  $('#ch-respuesta').on('input', function () {
+    if ($('#fau-av').attr('data-estado') !== 'pensando') { animo('escuchando'); }
+  });
+
+  function repintarCharla() {
+    $('#chat').empty();
+    $.each(turnos, function (_, t) {
+      msj('agente', t.pregunta);
+      if (t.respuesta !== null) { msj('experto', t.respuesta); }
+    });
+  }
+  function nuevaPregunta(texto) {
+    turnos.push({ pregunta: texto, respuesta: null });
+    pos = turnos.length - 1;
+    repintarCharla(); mostrarTurno();
+    animo('hablando'); SONIDO.pregunta();
   }
 
   function mostrarHechos(hechos) {
@@ -110,15 +250,15 @@ $(function () {
     C.motor('retomar', { query: { sesion_id: $(this).data('sesion') } }).then(function (r) {
       sesion = r.sesion_id;
       $('#paso-agenda').hide();
-      $('#chat').empty();
       $('#ch-tema').text('Tema: ' + (r.tema || 'Sin tema'));
-      $.each(r.charla, function (_, m) { msj(m.rol, m.texto); });
+      armarTurnos(r.charla); repintarCharla();
       if (r.etapa === 'revision') {
         $('#paso-revision').show(); window.scrollTo(0, 0);
         mostrarHechos(r.hechos);
       } else {
         $('#paso-charla').show(); window.scrollTo(0, 0);
-        if (r.etapa === 'ordenar') { ordenar(); } else { $('#ch-respuesta').focus(); }
+        mostrarTurno(); animo('saludo');
+        if (r.etapa === 'ordenar') { ordenar(); }
       }
     }, function (m) { $b.prop('disabled', false).text('Retomar'); C.aviso(m); });
   });
@@ -130,12 +270,15 @@ $(function () {
 
   function msj(rol, texto) {
     $('#chat').append('<div class="msj msj-' + rol + '">' + C.esc(texto) + '</div>');
-    $('#chat').scrollTop($('#chat')[0].scrollHeight);
   }
 
+  var latido = null;
   function ocupado(si, texto) {
-    $('#ch-enviar, #ch-ordenar, #ch-respuesta').prop('disabled', si);
+    $('#ch-enviar, #ch-guardar, #ch-ordenar, #ch-respuesta, #ch-anterior, #ch-siguiente').prop('disabled', si);
     $('#ch-estado').text(si ? (texto || 'Faustino está pensando…') : '');
+    clearInterval(latido);
+    if (si) { animo('pensando'); SONIDO.pensar(); latido = setInterval(SONIDO.pensar, 3000); }
+    else if (turnos.length) { $('#ch-anterior').prop('disabled', pos === 0); $('#ch-siguiente').prop('disabled', pos >= turnos.length - 1); }
   }
 
   $('#agenda').on('click', '.empezar', function () {
@@ -144,33 +287,45 @@ $(function () {
       sesion = r.sesion_id;
       $('#paso-agenda').hide(); $('#paso-charla').show(); window.scrollTo(0, 0);
       $('#ch-tema').text('Tema: ' + r.tema);
-      msj('agente', r.pregunta);
-      $('#ch-respuesta').focus();
+      turnos = []; animo('saludo');
+      nuevaPregunta(r.pregunta);
+      setTimeout(function () { if ($('#fau-av').attr('data-estado') === 'escuchando') { $('#fau-animo').text(ANIMO.saludo); } }, 2600);
     }, function (m) { $b.prop('disabled', false).text('Empezar'); C.aviso(m); });
   });
 
   $('#ch-enviar').on('click', function () {
     var t = $.trim($('#ch-respuesta').val());
-    if (!t) { return; }
-    msj('experto', t); $('#ch-respuesta').val(''); ocupado(true);
+    if (!t || !pendiente()) { return; }
+    var turno = turnos[turnos.length - 1];
+    ocupado(true);
     C.motor('responder', { cuerpo: { sesion_id: sesion, respuesta: t } }).then(function (r) {
       ocupado(false);
-      if (r.cerrar) { msj('sistema', r.mensaje); ordenar(); } else { msj('agente', r.pregunta); }
-    }, function (m) { ocupado(false); C.aviso(m); });
+      turno.respuesta = t; turno.borrador = '';
+      if (r.cerrar) { repintarCharla(); msj('sistema', r.mensaje); animo('despedida'); SONIDO.gracias(); ordenar(); }
+      else { nuevaPregunta(r.pregunta); }
+    }, function (m) { ocupado(false); animo('alerta'); C.aviso(m); });
   });
 
-  /* Ctrl + Enter envía, como en la pantalla vieja de Tools (prueba en navegador 2026-12-03). */
+  /* Ctrl + Enter envía (o guarda el cambio), como en la pantalla vieja de Tools. */
   $('#ch-respuesta').on('keydown', function (e) {
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !$('#ch-enviar').prop('disabled')) { e.preventDefault(); $('#ch-enviar').click(); }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      if ($('#ch-enviar').is(':visible') && !$('#ch-enviar').prop('disabled')) { $('#ch-enviar').click(); }
+      else if ($('#ch-guardar').is(':visible') && !$('#ch-guardar').prop('disabled')) { $('#ch-guardar').click(); }
+    }
   });
 
   function ordenar() {
+    var seguir = function () {
     ocupado(true, 'Faustino está ordenando lo que contaste…');
     C.motor('estructurar', { query: { sesion_id: sesion } }).then(function (r) {
-      ocupado(false);
+      ocupado(false); animo('despedida');
       $('#paso-charla').hide(); $('#paso-revision').show(); window.scrollTo(0, 0);
       mostrarHechos(r.hechos);
-    }, function (m) { ocupado(false); C.aviso(m); });
+    }, function (m) { ocupado(false); animo('alerta'); C.aviso(m); });
+    };
+    // Si estaba corrigiendo una respuesta y no la guardó, primero se guarda.
+    if (cambiada()) { guardarCambio().then(seguir, function (m) { C.aviso(m); }); } else { seguir(); }
   }
   $('#ch-ordenar').on('click', ordenar);
 
