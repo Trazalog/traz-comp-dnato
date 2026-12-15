@@ -33,38 +33,99 @@
 .consola { zoom: var(--consola-escala, 1); font-size: 15px; }
 .consola-letra { font-weight: 600; }
 
-/* Entrevista con Faustino (pedido del PM 2026-12-14): Faustino a la vista con su
-   estado de ánimo, de a una pregunta, con Anterior y Siguiente. */
-.consola .entrevista { display: flex; gap: 24px; align-items: flex-start; }
-.consola .fau-lado { flex: 0 0 170px; text-align: center; position: sticky; top: 12px; }
-.consola .fau-av { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; background: #f3ece4;
-                   box-shadow: 0 4px 14px rgba(0,0,0,.15); }
-.consola .fau-nombre { font-weight: 600; font-size: 1.15em; margin-top: 8px; }
-.consola .fau-animo { color: #8a5a2b; font-size: .92em; min-height: 1.4em; }
-.consola .fau-sonido { margin-top: 6px; font-size: .85em; }
-.consola .fau-sonido label { font-weight: normal; display: block; text-align: left; margin: 2px 0 0 14px; }
-.consola .fau-cuerpo { flex: 1; min-width: 0; }
-.consola .fau-nav { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-.consola .fau-nav .fau-paso { flex: 1; text-align: center; color: #777; font-size: .92em; }
-.consola .fau-pregunta { position: relative; padding: 14px 18px; border-radius: 10px; background: #eef4fb;
-                         font-size: 1.12em; line-height: 1.45; white-space: pre-wrap; margin-bottom: 12px; }
-.consola .fau-pregunta:before { content: ''; position: absolute; left: -9px; top: 18px; border: 9px solid transparent;
-                                border-left: 0; border-right-color: #eef4fb; }
-.consola .fau-editando { color: #8a5a2b; font-size: .92em; margin: -4px 0 6px; }
-.consola #ch-respuesta { font-size: 1em; }
-.consola .fau-toda { margin-top: 18px; }
-.consola .fau-toda summary { cursor: pointer; color: #337ab7; }
-.consola .msj { font-size: 1em; }
-.consola .fau-av[data-estado="pensando"] { animation: fau-balanceo 1.2s ease-in-out infinite; }
-.consola .fau-av[data-estado="hablando"] { animation: fau-respira .8s ease-in-out infinite; }
-.consola .fau-av[data-estado="escuchando"], .consola .fau-av[data-estado="saludo"] { animation: fau-respira 4s ease-in-out infinite; }
-.consola .fau-av[data-estado="alerta"] { animation: fau-latido 1.2s ease-out infinite; }
-@keyframes fau-respira { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
-@keyframes fau-balanceo { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
-@keyframes fau-latido { 0%,100% { box-shadow: 0 0 0 0 rgba(217,54,62,.5); } 50% { box-shadow: 0 0 0 12px rgba(217,54,62,0); } }
-@media (prefers-reduced-motion: reduce) { .consola .fau-av { animation: none !important; } }
-@media (max-width: 700px) {
-  .consola .entrevista { flex-direction: column; align-items: stretch; }
-  .consola .fau-lado { position: static; flex: none; display: flex; gap: 12px; align-items: center; text-align: left; }
-  .consola .fau-av { width: 72px; height: 72px; }
+/* Entrevista con Faustino (pedido del PM 2026-12-14): Faustino protagonista, de a
+   una pregunta, con el avance a la vista. Colores de Faustino: marrón y ámbar. */
+.consola { --fau: #8a5a2b; --fau-claro: #f6ede3; --fau-ambar: #e3a43b; --fau-tinta: #2f2a25; }
+.consola .fau-escena { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 0; margin-top: 8px;
+  border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 6px 24px rgba(60,40,20,.12);
+  border: 1px solid #eadfd3; max-width: 1040px; }
+
+/* Columna de Faustino */
+.consola .fau-lado { background: linear-gradient(170deg, #fbf4ea 0%, #f1e2cf 100%); padding: 22px 16px;
+  text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; }
+.consola .fau-marco { width: 170px; height: 170px; border-radius: 50%; background: #fff; padding: 5px;
+  box-shadow: 0 0 0 4px var(--fau-ambar), 0 8px 18px rgba(138,90,43,.25); transition: box-shadow .3s; overflow: hidden; }
+.consola .fau-escena.ocupado .fau-marco { box-shadow: 0 0 0 4px var(--fau), 0 8px 18px rgba(138,90,43,.35); }
+.consola .fau-av { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover;
+  object-position: 50% 8%; border-radius: 50%; }
+.consola .fau-nombre { font-size: 1.3em; font-weight: 700; color: var(--fau-tinta); margin-top: 10px; }
+.consola .fau-rol { font-size: .8em; color: var(--fau); text-transform: uppercase; letter-spacing: .06em; }
+.consola .fau-animo { min-height: 3em; margin-top: 10px; font-size: .95em; color: var(--fau-tinta); font-style: italic; }
+.consola .fau-sonido { position: absolute; top: 10px; right: 10px; border: 0; background: rgba(255,255,255,.7);
+  border-radius: 50%; width: 32px; height: 32px; font-size: 15px; line-height: 32px; padding: 0; cursor: pointer; }
+.consola .fau-sonido:hover { background: #fff; }
+
+/* Cuerpo */
+.consola .fau-cuerpo { padding: 20px 24px 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.consola .fau-cabeza { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.consola .fau-tema { background: var(--fau); color: #fff; border-radius: 20px; padding: 4px 14px; font-weight: 600; font-size: .95em; }
+.consola .fau-avance { flex: 1; min-width: 180px; font-size: .85em; color: #7a6a5a; }
+.consola .fau-barra { height: 6px; background: #efe6dc; border-radius: 3px; margin-top: 4px; overflow: hidden; }
+.consola .fau-barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--fau-ambar), var(--fau));
+  border-radius: 3px; transition: width .5s; }
+
+.consola .fau-pasos { display: flex; gap: 6px; flex-wrap: wrap; }
+.consola .fau-paso { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #e2d6c8; background: #fff;
+  color: #9a8a7a; font-size: 13px; font-weight: 600; padding: 0; cursor: pointer; transition: all .15s; }
+.consola .fau-paso.hecha { border-color: var(--fau-ambar); background: #fdf3e2; color: var(--fau); }
+.consola .fau-paso.actual { border-color: var(--fau); background: var(--fau); color: #fff; transform: scale(1.1); }
+.consola .fau-paso:hover:not(.actual) { border-color: var(--fau); }
+
+/* El globo de Faustino */
+.consola .fau-globo { position: relative; background: var(--fau-claro); border-radius: 4px 16px 16px 16px; padding: 14px 20px 16px; }
+.consola .fau-globo:before { content: ''; position: absolute; left: -10px; top: 0; border-style: solid;
+  border-width: 0 12px 12px 0; border-color: transparent var(--fau-claro) transparent transparent; }
+.consola .fau-globo-de { font-size: .75em; text-transform: uppercase; letter-spacing: .06em; color: var(--fau); font-weight: 600; margin-bottom: 4px; }
+.consola .fau-pregunta { font-size: 1.2em; line-height: 1.5; color: var(--fau-tinta); white-space: pre-wrap; }
+.consola .fau-puntos { margin-top: 10px; padding-top: 8px; border-top: 1px dashed #e4d3bf; color: var(--fau); font-size: .9em; font-style: italic; }
+.consola .fau-puntos i { display: inline-block; width: 7px; height: 7px; margin-left: 4px; border-radius: 50%;
+  background: var(--fau); animation: fau-punto 1.2s infinite ease-in-out; }
+.consola .fau-puntos i:nth-child(2) { animation-delay: .15s; } .consola .fau-puntos i:nth-child(3) { animation-delay: .3s; }
+@keyframes fau-punto { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-5px); } }
+
+/* La respuesta */
+.consola .fau-respuesta { border: 2px solid #e8ddd0; border-radius: 12px; background: #fff; transition: border-color .2s; }
+.consola .fau-respuesta:focus-within { border-color: var(--fau-ambar); }
+.consola .fau-respuesta textarea { display: block; width: 100%; border: 0; outline: 0; resize: vertical; min-height: 96px;
+  padding: 12px 14px; font-size: 1.05em; line-height: 1.5; background: transparent; color: var(--fau-tinta); }
+.consola .fau-editando { margin: 10px 14px 0; font-size: .85em; color: var(--fau); }
+.consola .fau-acciones { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid #f0e8de; }
+.consola .fau-estado { color: #8a7a6a; font-size: .9em; font-style: italic; flex: 1; }
+.consola .fau-atajo { color: #b0a090; font-size: .75em; }
+.consola .fau-btn { border: 0; border-radius: 20px; padding: 7px 16px; font-weight: 600; cursor: pointer; transition: all .15s; }
+.consola .fau-btn:disabled { opacity: .45; cursor: default; }
+.consola .fau-btn-principal { background: var(--fau); color: #fff; }
+.consola .fau-btn-principal:hover:not(:disabled) { background: #6f4720; }
+.consola .fau-btn-suave { background: #f3ebe1; color: var(--fau); width: 34px; height: 34px; padding: 0; }
+.consola .fau-btn-suave:hover:not(:disabled) { background: #eadbc8; }
+.consola .fau-btn-borde { background: #fff; color: #3c763d; border: 2px solid #b9dcb3; }
+.consola .fau-btn-borde:hover:not(:disabled) { background: #eef8ec; }
+.consola .fau-btn-link { background: none; color: #7a6a5a; }
+.consola .fau-btn-link:hover { color: var(--fau); text-decoration: underline; }
+
+.consola .fau-pie { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.consola .fau-toda { margin-left: auto; font-size: .9em; }
+.consola .fau-toda summary { cursor: pointer; color: #7a6a5a; }
+.consola .fau-toda[open] { flex-basis: 100%; margin-left: 0; }
+.consola .fau-toda .chat { margin-top: 8px; max-height: 340px; }
+
+/* Ánimos de Faustino */
+.consola .fau-av[data-estado="pensando"] { animation: fau-balanceo 1.4s ease-in-out infinite; }
+.consola .fau-av[data-estado="hablando"] { animation: fau-respira .7s ease-in-out 3; }
+.consola .fau-av[data-estado="alerta"] { animation: fau-sacude .5s ease-in-out 2; }
+@keyframes fau-respira { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes fau-balanceo { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes fau-sacude { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .consola .fau-av, .consola .fau-puntos i { animation: none !important; } }
+
+/* Celular: Faustino arriba, chico, al lado de su ánimo */
+@media (max-width: 760px) {
+  .consola .fau-escena { grid-template-columns: 1fr; }
+  .consola .fau-lado { flex-direction: row; text-align: left; padding: 12px 14px; gap: 12px; }
+  .consola .fau-marco { width: 64px; height: 64px; padding: 3px; flex: none; }
+  .consola .fau-nombre { margin-top: 0; font-size: 1.1em; }
+  .consola .fau-rol { display: none; }
+  .consola .fau-animo { margin-top: 0; min-height: 0; }
+  .consola .fau-cuerpo { padding: 14px; }
+  .consola .fau-atajo { display: none; }
 }

@@ -19,47 +19,58 @@
 </div>
 
 <div id="paso-charla" style="display:none">
-  <h4 id="ch-tema"></h4>
-  <!-- Pedido del PM 2026-12-14: Faustino a la vista, con su estado de ánimo y sonidos,
-       de a una pregunta, y Anterior / Siguiente para corregir lo ya contestado. -->
-  <div class="entrevista">
+  <!-- Pedido del PM 2026-12-14: Faustino protagonista, de a una pregunta, con avance
+       visible y Anterior / Siguiente para corregir lo ya contestado. -->
+  <div class="fau-escena">
     <div class="fau-lado">
-      <img id="fau-av" class="fau-av" alt="Faustino" data-estado="saludo"
-           src="<?php echo base_url() . 'public/img/agentes/faustino/saludo.webp'; ?>">
-      <div>
-        <div class="fau-nombre">Faustino</div>
-        <div id="fau-animo" class="fau-animo" aria-live="polite"></div>
-        <div class="fau-sonido">
-          <a href="#" id="fau-sonido-btn" title="Sonidos">🔊 Sonidos</a>
-          <div id="fau-sonido-cfg" style="display:none">
-            <label><input type="checkbox" data-sonido="pregunta"> Al preguntar</label>
-            <label><input type="checkbox" data-sonido="pensar"> Mientras piensa</label>
-          </div>
+      <div class="fau-marco"><img id="fau-av" class="fau-av" alt="Faustino" data-estado="saludo"
+           src="<?php echo base_url() . 'public/img/agentes/faustino/saludo.webp'; ?>"></div>
+      <div class="fau-nombre">Faustino</div>
+      <div class="fau-rol">Entrevistador de Trazalog</div>
+      <div id="fau-animo" class="fau-animo" aria-live="polite"></div>
+      <button type="button" id="fau-sonido-btn" class="fau-sonido" title="Prender o apagar los sonidos">🔊</button>
+    </div>
+
+    <div class="fau-cuerpo">
+      <div class="fau-cabeza">
+        <span class="fau-tema" id="ch-tema"></span>
+        <div class="fau-avance" title="Lo ideal son unas 6 respuestas, pero cortás cuando quieras">
+          <span id="ch-avance-txt"></span>
+          <div class="fau-barra"><i id="ch-avance"></i></div>
         </div>
       </div>
-    </div>
-    <div class="fau-cuerpo">
-      <div class="fau-nav">
-        <button id="ch-anterior" class="btn btn-default btn-sm">◀ Anterior</button>
-        <span id="ch-paso" class="fau-paso"></span>
-        <button id="ch-siguiente" class="btn btn-default btn-sm">Siguiente ▶</button>
+
+      <div class="fau-pasos" id="ch-pasos" role="navigation" aria-label="Preguntas"></div>
+
+      <div class="fau-globo">
+        <div class="fau-globo-de">Faustino pregunta <span id="ch-paso"></span></div>
+        <div id="ch-pregunta" class="fau-pregunta"></div>
+        <div id="ch-pensando" class="fau-puntos" style="display:none">Pensando la próxima pregunta <i></i><i></i><i></i></div>
       </div>
-      <div id="ch-pregunta" class="fau-pregunta"></div>
-      <div id="ch-editando" class="fau-editando" style="display:none">
-        Ya contestaste esta pregunta. Si cambiás la respuesta, tocá «Guardar cambio»: lo que contaste después queda igual.
+
+      <div class="fau-respuesta">
+        <div id="ch-editando" class="fau-editando" style="display:none">
+          ✏️ Ya contestaste esta. Si la cambiás, se guarda al pasar de pregunta; lo que contaste después queda igual.
+        </div>
+        <textarea id="ch-respuesta" rows="4" placeholder="Contalo como se lo contarías a alguien que entra a trabajar…"></textarea>
+        <div class="fau-acciones">
+          <button id="ch-anterior" class="fau-btn fau-btn-suave" title="Pregunta anterior">◀</button>
+          <button id="ch-siguiente" class="fau-btn fau-btn-suave" title="Pregunta siguiente">▶</button>
+          <span id="ch-estado" class="fau-estado"></span>
+          <span class="fau-atajo">Ctrl + Enter</span>
+          <button id="ch-guardar" class="fau-btn fau-btn-principal" style="display:none">Guardar cambio</button>
+          <button id="ch-enviar" class="fau-btn fau-btn-principal">Responder ➤</button>
+        </div>
       </div>
-      <textarea id="ch-respuesta" class="form-control" rows="5" placeholder="Escribí tu respuesta… (Ctrl + Enter para enviar)"></textarea>
-      <div style="margin-top: 10px;">
-        <button id="ch-enviar" class="btn btn-primary">Enviar</button>
-        <button id="ch-guardar" class="btn btn-primary" style="display:none">Guardar cambio</button>
-        <button id="ch-ordenar" class="btn btn-default">Terminé: ordená lo que conté</button>
-        <button id="ch-despues" class="btn btn-link">Seguir más tarde</button>
-        <span id="ch-estado" class="cargando"></span>
+
+      <div class="fau-pie">
+        <button id="ch-ordenar" class="fau-btn fau-btn-borde">✔ Terminé: ordená lo que conté</button>
+        <button id="ch-despues" class="fau-btn fau-btn-link">Seguir más tarde</button>
+        <details class="fau-toda">
+          <summary>Ver toda la charla</summary>
+          <div id="chat" class="chat"></div>
+        </details>
       </div>
-      <details class="fau-toda">
-        <summary>Ver toda la charla</summary>
-        <div id="chat" class="chat" style="margin-top:8px"></div>
-      </details>
     </div>
   </div>
 </div>
@@ -127,7 +138,7 @@ $(function () {
   var IMG = <?php echo json_encode(base_url() . 'public/img/agentes/faustino/'); ?>;
   var ANIMO = {
     saludo: '¡Hola! Contame con tus palabras.',
-    escuchando: 'Te escucho…',
+    escuchando: '',
     pensando: 'Pensando la próxima pregunta…',
     hablando: '',
     despedida: '¡Gracias por contarme!',
@@ -137,12 +148,13 @@ $(function () {
   function animo(e) {
     clearTimeout(hablandoHasta);
     $('#fau-av').attr({ 'data-estado': e, src: IMG + e + '.webp' });
-    $('#fau-animo').text(ANIMO[e] || '');
+    if (ANIMO[e]) { $('#fau-animo').text(ANIMO[e]); }
     if (e === 'hablando') { hablandoHasta = setTimeout(function () { animo('escuchando'); }, 2500); }
   }
-  var SONIDOS = 'consola-faustino-sonidos', sonidos = { pregunta: true, pensar: true }, audio = null;
-  try { $.extend(sonidos, JSON.parse(window.localStorage.getItem(SONIDOS) || '{}')); } catch (e) { /* por defecto */ }
+  var SONIDOS = 'consola-faustino-sonidos', sonidoSi = true, audio = null;
+  try { sonidoSi = window.localStorage.getItem(SONIDOS) !== 'no'; } catch (e) { /* por defecto, con sonido */ }
   function tono(notas) {
+    if (!sonidoSi) { return; }
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
       notas.forEach(function (n) {
@@ -154,16 +166,23 @@ $(function () {
     } catch (e) { /* sin sonido */ }
   }
   var SONIDO = {
-    pregunta: function () { if (sonidos.pregunta) { tono([[523, 0, .14], [659, .12, .14], [784, .24, .22]]); } },
-    pensar: function () { if (sonidos.pensar) { tono([[392, 0, .08, .03]]); } },
-    gracias: function () { if (sonidos.pregunta) { tono([[784, 0, .14], [659, .12, .14], [523, .24, .25]]); } }
+    pregunta: function () { tono([[523, 0, .14], [659, .12, .14], [784, .24, .22]]); },
+    pensar: function () { tono([[392, 0, .08, .03]]); },
+    gracias: function () { tono([[784, 0, .14], [659, .12, .14], [523, .24, .25]]); }
   };
-  $('#fau-sonido-cfg input').each(function () { this.checked = !!sonidos[$(this).data('sonido')]; });
-  $('#fau-sonido-btn').on('click', function (e) { e.preventDefault(); $('#fau-sonido-cfg').toggle(); });
-  $('#fau-sonido-cfg').on('change', 'input', function () {
-    sonidos[$(this).data('sonido')] = this.checked;
-    try { window.localStorage.setItem(SONIDOS, JSON.stringify(sonidos)); } catch (e) { /* vale para esta vez */ }
+  function pintarSonido() {
+    $('#fau-sonido-btn').text(sonidoSi ? '🔊' : '🔇').attr('aria-pressed', sonidoSi ? 'true' : 'false')
+      .attr('title', sonidoSi ? 'Apagar los sonidos' : 'Prender los sonidos');
+  }
+  pintarSonido();
+  $('#fau-sonido-btn').on('click', function () {
+    sonidoSi = !sonidoSi; pintarSonido();
+    try { window.localStorage.setItem(SONIDOS, sonidoSi ? 'si' : 'no'); } catch (e) { /* vale para esta vez */ }
+    if (sonidoSi) { SONIDO.pregunta(); }
   });
+  /* Lo que dice Faustino después de cada respuesta, para que no sea un formulario. */
+  var GRACIAS = ['¡Buenísimo! Eso no está en ningún manual.', 'Anotado 📝', 'Me sirve mucho, sigamos.',
+                 'Clarísimo.', 'Eso es oro para los que recién empiezan.', 'Perfecto, voy entendiendo.'];
 
   /* --- de a una pregunta, con Anterior y Siguiente --- */
   /* turnos: [{pregunta, respuesta}]; el último puede no tener respuesta todavía. */
@@ -177,10 +196,28 @@ $(function () {
     pos = Math.max(0, turnos.length - 1);
   }
   function pendiente() { return turnos.length && turnos[turnos.length - 1].respuesta === null; }
+  var SUGERIDAS = 6;
+  function pintarAvance() {
+    var hechas = 0, h = '';
+    $.each(turnos, function (i, t) {
+      if (t.respuesta !== null) { hechas++; }
+      h += '<button type="button" class="fau-paso' + (i === pos ? ' actual' : '') + (t.respuesta !== null ? ' hecha' : '')
+        + '" data-i="' + i + '" title="Pregunta ' + (i + 1) + '">' + (i + 1) + '</button>';
+    });
+    $('#ch-pasos').html(h);
+    $('#ch-avance').css('width', Math.min(100, Math.round(100 * hechas / SUGERIDAS)) + '%');
+    $('#ch-avance-txt').text(hechas >= SUGERIDAS ? '¡Ya tenemos lo importante! Seguí si querés'
+      : hechas + ' de unas ' + SUGERIDAS + ' respuestas');
+  }
+  $('#ch-pasos').on('click', '.fau-paso', function () {
+    var i = Number($(this).data('i'));
+    if (i !== pos && !$('#ch-respuesta').prop('disabled')) { ir(i); }
+  });
   function mostrarTurno() {
     var t = turnos[pos] || { pregunta: '', respuesta: null }, ya = t.respuesta !== null;
     $('#ch-pregunta').text(t.pregunta);
-    $('#ch-paso').text('Pregunta ' + (pos + 1) + ' de ' + turnos.length);
+    $('#ch-paso').text(pos + 1);
+    pintarAvance();
     $('#ch-respuesta').val(ya ? t.respuesta : (t.borrador || ''));
     $('#ch-editando').toggle(ya);
     $('#ch-enviar').toggle(!ya);
@@ -250,7 +287,8 @@ $(function () {
     C.motor('retomar', { query: { sesion_id: $(this).data('sesion') } }).then(function (r) {
       sesion = r.sesion_id;
       $('#paso-agenda').hide();
-      $('#ch-tema').text('Tema: ' + (r.tema || 'Sin tema'));
+      $('#ch-tema').text(r.tema || 'Sin tema');
+      SUGERIDAS = r.sugeridos || SUGERIDAS;
       armarTurnos(r.charla); repintarCharla();
       if (r.etapa === 'revision') {
         $('#paso-revision').show(); window.scrollTo(0, 0);
@@ -275,8 +313,10 @@ $(function () {
   var latido = null;
   function ocupado(si, texto) {
     $('#ch-enviar, #ch-guardar, #ch-ordenar, #ch-respuesta, #ch-anterior, #ch-siguiente').prop('disabled', si);
-    $('#ch-estado').text(si ? (texto || 'Faustino está pensando…') : '');
+    $('#ch-estado').text(si ? (texto || '') : '');
     clearInterval(latido);
+    $('#ch-pensando').toggle(!!si && !texto);
+    $('#fau-av').closest('.fau-escena').toggleClass('ocupado', !!si);
     if (si) { animo('pensando'); SONIDO.pensar(); latido = setInterval(SONIDO.pensar, 3000); }
     else if (turnos.length) { $('#ch-anterior').prop('disabled', pos === 0); $('#ch-siguiente').prop('disabled', pos >= turnos.length - 1); }
   }
@@ -286,7 +326,8 @@ $(function () {
     C.motor('iniciar', { cuerpo: { tema_id: $(this).data('id') } }).then(function (r) {
       sesion = r.sesion_id;
       $('#paso-agenda').hide(); $('#paso-charla').show(); window.scrollTo(0, 0);
-      $('#ch-tema').text('Tema: ' + r.tema);
+      $('#ch-tema').text(r.tema);
+      SUGERIDAS = r.sugeridos || SUGERIDAS;
       turnos = []; animo('saludo');
       nuevaPregunta(r.pregunta);
       setTimeout(function () { if ($('#fau-av').attr('data-estado') === 'escuchando') { $('#fau-animo').text(ANIMO.saludo); } }, 2600);
@@ -302,7 +343,10 @@ $(function () {
       ocupado(false);
       turno.respuesta = t; turno.borrador = '';
       if (r.cerrar) { repintarCharla(); msj('sistema', r.mensaje); animo('despedida'); SONIDO.gracias(); ordenar(); }
-      else { nuevaPregunta(r.pregunta); }
+      else {
+        nuevaPregunta(r.pregunta);
+        $('#fau-animo').text(GRACIAS[Math.floor(Math.random() * GRACIAS.length)]);
+      }
     }, function (m) { ocupado(false); animo('alerta'); C.aviso(m); });
   });
 

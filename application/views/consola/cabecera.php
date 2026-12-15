@@ -1,5 +1,5 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
-<link rel="stylesheet" href="<?php echo base_url() . 'public/css/consola.css'; ?>">
+<link rel="stylesheet" href="<?php echo base_url() . 'public/css/consola.css?v=' . @filemtime(FCPATH . 'public/css/consola.css'); ?>">
 <nav class="navbar navbar-inverse consola-barra">
   <div class="container">
     <div class="navbar-header">
