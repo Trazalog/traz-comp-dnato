@@ -43,6 +43,7 @@ class Consola extends CI_Controller
         'estructurar'     => array('POST', '/trazalog/entrevista/estructurar', 'experto', array('sesion_id')),
         'validar'         => array('POST', '/trazalog/entrevista/validar', 'experto', array()),
         'cerrar'          => array('POST', '/trazalog/entrevista/cerrar', 'experto', array('sesion_id')),
+        'cerrar_aprobar'  => array('POST', '/trazalog/entrevista/cerrar-y-aprobar', 'curador', array('sesion_id')),
         'validacion'      => array('GET',  '/trazalog/validacion', 'experto', array()),
         'opinar'          => array('POST', '/trazalog/validacion/opinar', 'experto', array()),
         'curaduria'       => array('GET',  '/trazalog/curaduria', 'curador', array()),

@@ -77,9 +77,19 @@
 
 <div id="paso-revision" style="display:none">
   <h4>¿Entendí bien?</h4>
+  <?php if ($rol === 'curador') { ?>
+  <p class="ayuda">Leé cada frase y corregí lo que haga falta. Al terminar, <strong>Cerrar y aprobar</strong> las deja listas
+    para los agentes: no hace falta que pases por Curaduría. «No va» descarta la frase.</p>
+  <?php } else { ?>
   <p class="ayuda">Corregí lo que haga falta. «Está bien» lo manda a la curaduría, para aprobarlo; «No va» lo descarta.</p>
+  <?php } ?>
   <div id="hechos"></div>
+  <?php if ($rol === 'curador') { ?>
+  <button id="rv-aprobar" class="btn btn-success">✔ Cerrar y aprobar</button>
+  <button id="rv-cerrar" class="btn btn-default" title="Quedan esperando en Curaduría">Cerrar y aprobar después</button>
+  <?php } else { ?>
   <button id="rv-cerrar" class="btn btn-success">Cerrar la entrevista</button>
+  <?php } ?>
   <button id="rv-despues" class="btn btn-link">Seguir más tarde</button>
 </div>
 
@@ -274,9 +284,14 @@ $(function () {
     $.each(hechos, function (_, x) {
       var pendiente = !x.estado_validacion || x.estado_validacion === 'borrador';
       var listo = x.estado_validacion === 'rechazado' ? '✖ Descartado' : '✔ Guardado';
-      h += '<div class="item" data-id="' + x.hecho_id + '"><textarea class="form-control" rows="3"' + (pendiente ? '' : ' disabled') + '>' + C.esc(x.contenido) + '</textarea>'
+      /* Faustino avisa, la persona decide (pedido del PM 2026-12-16). */
+      var ojo = x.revisar ? 'Faustino te pide mirarla bien: ' + x.revisar
+        : (x.situacion === 'seguridad' ? 'Es un tema de seguridad: fijate que esté completa.' : '');
+      h += '<div class="item' + (pendiente ? ' por-revisar' : '') + '" data-id="' + x.hecho_id + '">'
+        + (ojo ? '<div class="alert alert-warning revisar">⚠️ ' + C.esc(ojo) + '</div>' : '')
+        + '<textarea class="form-control" rows="3"' + (pendiente ? '' : ' disabled') + '>' + C.esc(x.contenido) + '</textarea>'
         + '<div style="margin-top:6px">'
-        + (pendiente ? '<button class="btn btn-sm btn-success ok">Está bien</button> <button class="btn btn-sm btn-default no">No va</button> ' : '')
+        + (pendiente ? '<button class="btn btn-sm btn-success ok">' + (ojo ? 'Está bien igual' : 'Está bien') + '</button> <button class="btn btn-sm btn-default no">No va</button> ' : '')
         + '<span class="estado">' + (pendiente ? '' : listo) + '</span></div></div>';
     });
     $('#hechos').html(h);
@@ -380,11 +395,35 @@ $(function () {
     $i.find('button').prop('disabled', true);
     C.motor('validar', { cuerpo: cuerpo }).then(function () {
       $i.find('.estado').text(aprobado ? '✔ Guardado' : '✖ Descartado');
-      $i.find('textarea').prop('disabled', true);
+      $i.removeClass('por-revisar').find('textarea').prop('disabled', true);
     }, function (m) { $i.find('button').prop('disabled', false); C.aviso(m); });
   });
 
+  /* Cerrar con frases sin revisar las perdía: no llegaban ni a Curaduría. */
+  function faltaRevisar() {
+    var $f = $('#hechos .por-revisar'), n = $f.length;
+    if (!n) { return false; }
+    C.aviso(n === 1 ? 'Te queda 1 frase sin revisar: tocá «Está bien» o «No va».' : 'Te quedan ' + n + ' frases sin revisar: tocá «Está bien» o «No va» en cada una.');
+    $f.find('.estado').text('← Falta que la revises');
+    $f[0].scrollIntoView({ block: 'center' });
+    return true;
+  }
+
+  $('#rv-aprobar').on('click', function () {
+    if (faltaRevisar()) { return; }
+    var $bs = $('#rv-aprobar, #rv-cerrar, #rv-despues').prop('disabled', true);
+    $('#rv-aprobar').text('Aprobando…');
+    C.motor('cerrar_aprobar', { query: { sesion_id: sesion } }).then(function (r) {
+      C.aviso(!r.aprobados ? 'Entrevista cerrada. No quedó ninguna frase para usar.'
+        : (r.aprobados === 1 ? 'Listo: 1 frase aprobada.' : 'Listo: ' + r.aprobados + ' frases aprobadas.') + ' Los agentes ya las usan. ¡Gracias!', 'success');
+      volverALaAgenda();
+    }, function (m) { C.aviso(m); }).always(function () {
+      $bs.prop('disabled', false); $('#rv-aprobar').text('✔ Cerrar y aprobar');
+    });
+  });
+
   $('#rv-cerrar').on('click', function () {
+    if (faltaRevisar()) { return; }
     var $b = $(this).prop('disabled', true);
     C.motor('cerrar', { query: { sesion_id: sesion } }).then(function (r) {
       C.aviso('Listo: quedaron ' + r.hechos_validados + ' cosas esperando la aprobación del curador. ¡Gracias!', 'success');
