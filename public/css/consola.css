@@ -129,3 +129,18 @@
   .consola .fau-cuerpo { padding: 14px; }
   .consola .fau-atajo { display: none; }
 }
+
+/* Conocimiento: ver, retirar y reemplazar lo que ya usan los agentes (H-87). */
+.consola .k-filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+.consola .k-filtros .form-control { width: auto; flex: 0 1 auto; }
+.consola .k-filtros #k-q { flex: 1 1 100%; }
+.consola .k-texto { white-space: pre-wrap; margin: 6px 0 10px; line-height: 1.5; max-width: 80ch; }
+.consola .k-doc { max-height: 130px; overflow-y: auto; background: #fafafa; border-radius: 4px; padding: 8px 10px; }
+.consola .k-estado { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; color: #fff; background: #2f7d32; }
+.consola .k-retirado { background: #f7f7f7; }
+.consola .k-retirado .k-estado { background: #777; }
+.consola .k-retirado .k-texto { color: #666; }
+.consola .k-panel { margin-top: 10px; padding: 12px; background: #f6f8fa; border-radius: 6px; }
+.consola .k-panel label { display: block; font-weight: 600; margin-bottom: 10px; max-width: 80ch; }
+.consola .k-panel .form-control { margin-top: 4px; font-weight: 400; }
+.consola .k-historia { list-style: none; padding: 0 0 0 10px; margin: 0 0 10px; border-left: 3px solid #ddd; color: #666; font-size: 12px; }

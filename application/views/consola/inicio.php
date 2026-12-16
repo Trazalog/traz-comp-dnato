@@ -10,6 +10,7 @@ $explica = array(
   'temas'       => array('fa-list-ol', 'Los temas que Faustino pregunta y en qué orden. Podés sumar, cambiar, archivar o mover temas.'),
   'validacion'  => array('fa-users', 'Opcional, si hay más de un experto. Opiná sobre lo que contaron otros: si coincide, si no, o si depende.'),
   'curaduria'   => array('fa-check-square-o', 'Todo lo que espera aprobación: entrevistas, documentos y lo que aprendieron Quirqui y Kuntur en los clientes.'),
+  'conocimiento' => array('fa-book', 'Lo que ya saben los agentes. Buscá una frase o un documento para retirar lo viejo o cambiarlo por la versión nueva.'),
   'feedback'    => array('fa-thumbs-o-down', 'Las respuestas de los agentes que a los usuarios de los clientes no les sirvieron.'),
   'entrevista_inicial' => array('fa-question-circle', 'Las preguntas que Kuntur le hace al administrador de cada empresa la primera vez. Vale para todas las empresas.'),
 );
