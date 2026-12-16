@@ -77,7 +77,7 @@
 
 <div id="paso-revision" style="display:none">
   <h4>¿Entendí bien?</h4>
-  <p class="ayuda">Corregí lo que haga falta. «Está bien» lo manda a la validación cruzada y a la curaduría; «No va» lo descarta.</p>
+  <p class="ayuda">Corregí lo que haga falta. «Está bien» lo manda a la curaduría, para aprobarlo; «No va» lo descarta.</p>
   <div id="hechos"></div>
   <button id="rv-cerrar" class="btn btn-success">Cerrar la entrevista</button>
   <button id="rv-despues" class="btn btn-link">Seguir más tarde</button>
@@ -387,7 +387,7 @@ $(function () {
   $('#rv-cerrar').on('click', function () {
     var $b = $(this).prop('disabled', true);
     C.motor('cerrar', { query: { sesion_id: sesion } }).then(function (r) {
-      C.aviso('Listo: quedaron ' + r.hechos_validados + ' cosas para la validación cruzada y la curaduría. ¡Gracias!', 'success');
+      C.aviso('Listo: quedaron ' + r.hechos_validados + ' cosas esperando la aprobación del curador. ¡Gracias!', 'success');
       $b.prop('disabled', false);
       volverALaAgenda();
     }, function (m) { $b.prop('disabled', false); C.aviso(m); });
