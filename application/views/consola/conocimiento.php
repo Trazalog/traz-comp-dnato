@@ -12,7 +12,7 @@
     <option value="entrevistas">Solo entrevistas</option>
     <option value="documentos">Solo documentos</option>
     <option value="clientes">Solo aprendido en los clientes</option>
-    <option value="ayudas">Manuales del sistema (solo para mirar)</option>
+    <option value="ayudas">Manuales y casos de uso del sistema (solo para mirar)</option>
   </select>
   <select id="k-estado" class="form-control" aria-label="Estado">
     <option value="vigente">En uso</option>
@@ -51,7 +51,7 @@ $(function () {
       + (doc ? ' · ' + x.partes + (Number(x.partes) === 1 ? ' parte' : ' partes') : '')
       + (x.aprobo ? ' · aprobó: ' + C.esc(x.aprobo) : '') + ' · ' + C.fecha(x.fec_alta) + '</div>'
       + '<div class="k-texto' + (doc ? ' k-doc' : '') + '">' + C.esc(x.contenido) + '</div>' + historia(x);
-    if (!x.editable) { return h + '<p class="por-que">Sale de los manuales del sistema: se corrige en el manual.</p></div>'; }
+    if (!x.editable) { return h + '<p class="por-que">🔒 No se edita acá. Sale de los manuales y casos de uso del sistema, y se actualiza solo cuando cambian.</p></div>'; }
     if (!x.vigente) {
       return h + '<button type="button" class="btn btn-sm btn-default k-restaurar">↩️ Restaurar</button>'
         + (x.reemplazado_por ? ' <span class="por-que">La versión que la reemplazó deja de usarse.</span>' : '') + ' <span class="estado"></span></div>';
