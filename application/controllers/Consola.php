@@ -39,14 +39,21 @@ class Consola extends CI_Controller
         'retomar'         => array('GET',  '/trazalog/entrevista/{sesion}', 'experto', array()),
         'iniciar'         => array('POST', '/trazalog/entrevista/iniciar', 'experto', array()),
         'responder'       => array('POST', '/trazalog/entrevista/responder', 'experto', array()),
+        'corregir'        => array('POST', '/trazalog/entrevista/corregir', 'experto', array()),
         'estructurar'     => array('POST', '/trazalog/entrevista/estructurar', 'experto', array('sesion_id')),
         'validar'         => array('POST', '/trazalog/entrevista/validar', 'experto', array()),
         'cerrar'          => array('POST', '/trazalog/entrevista/cerrar', 'experto', array('sesion_id')),
+        'cerrar_aprobar'  => array('POST', '/trazalog/entrevista/cerrar-y-aprobar', 'curador', array('sesion_id')),
         'validacion'      => array('GET',  '/trazalog/validacion', 'experto', array()),
         'opinar'          => array('POST', '/trazalog/validacion/opinar', 'experto', array()),
         'curaduria'       => array('GET',  '/trazalog/curaduria', 'curador', array()),
         'aprobar'         => array('POST', '/trazalog/curaduria/aprobar', 'curador', array()),
         'descartar'       => array('POST', '/trazalog/curaduria/descartar', 'curador', array()),
+        // Lo que ya saben los agentes: retirar y reemplazar lo viejo (H-87).
+        'conocimiento'    => array('GET',  '/trazalog/conocimiento', 'curador', array('q', 'estado', 'vertical', 'tipo', 'desde')),
+        'saber_retirar'   => array('POST', '/trazalog/conocimiento/retirar', 'curador', array()),
+        'saber_reemplazar' => array('POST', '/trazalog/conocimiento/reemplazar', 'curador', array()),
+        'saber_restaurar' => array('POST', '/trazalog/conocimiento/restaurar', 'curador', array()),
         'feedback'        => array('GET',  '/trazalog/feedback', 'curador', array('limite')),
         // Entrevista inicial de Kuntur (D-107): las preguntas que contesta el
         // administrador de cada empresa. Las edita solo el curador.
@@ -64,6 +71,7 @@ class Consola extends CI_Controller
         'temas'       => array('Temas', 'experto'),
         'validacion'  => array('Validación cruzada', 'experto'),
         'curaduria'   => array('Curaduría', 'curador'),
+        'conocimiento' => array('Conocimiento', 'curador'),
         'feedback'    => array('Feedback', 'curador'),
         'entrevista_inicial' => array('Entrevista inicial', 'curador'),
     );
@@ -87,6 +95,7 @@ class Consola extends CI_Controller
     public function temas()       { $this->_pantalla('temas'); }
     public function validacion()  { $this->_pantalla('validacion'); }
     public function curaduria()   { $this->_pantalla('curaduria'); }
+    public function conocimiento() { $this->_pantalla('conocimiento'); }
     public function feedback()    { $this->_pantalla('feedback'); }
     public function entrevista_inicial() { $this->_pantalla('entrevista_inicial'); }
 

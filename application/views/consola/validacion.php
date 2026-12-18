@@ -1,5 +1,6 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
 <p class="ayuda">
+  <strong>Es opcional</strong>: una segunda opinión ayuda al curador, pero no hace falta para aprobar.
   Esto lo contaron <strong>otros</strong> expertos en sus entrevistas. Decí si coincide con lo que vos sabés.
   Si depende de algo (el equipo, la altura, el clima…), elegí «Depende» y contá de qué.
   Lo tuyo no aparece acá: nadie opina sobre lo propio.
@@ -14,7 +15,7 @@ $(function () {
 
   function cargar() {
     C.motor('validacion').then(function (r) {
-      if (!r.hechos.length) { $('#lista').removeClass('cargando').html('<p class="vacio">No hay nada esperando tu opinión. ¡Gracias!</p>'); return; }
+      if (!r.hechos.length) { $('#lista').removeClass('cargando').html('<p class="vacio">No hay nada de otros expertos esperando tu opinión. Si sos el único experto, esta pantalla no te hace falta.</p>'); return; }
       var h = '';
       $.each(r.hechos, function (_, x) {
         h += '<div class="item" data-id="' + x.hecho_id + '"><div class="meta">Contó ' + C.esc(x.autor)
@@ -40,7 +41,7 @@ $(function () {
       /* Al opinar sobre la última, el mismo cartel que al entrar sin nada (prueba en navegador 2026-12-04, F29). */
       $i.fadeOut(1200, function () {
         $i.remove();
-        if (!$('#lista .item').length) { $('#lista').html('<p class="vacio">No hay nada esperando tu opinión. ¡Gracias!</p>'); }
+        if (!$('#lista .item').length) { $('#lista').html('<p class="vacio">No hay nada de otros expertos esperando tu opinión. Si sos el único experto, esta pantalla no te hace falta.</p>'); }
       });
     }, function (m) { $i.find('button').prop('disabled', false); C.aviso(m); });
   });
