@@ -67,6 +67,22 @@
     return _yo;
   }
 
+  /* Tamaño de letra de toda la consola (pedido del PM 2026-12-14): A− y A+ en la
+     barra de arriba. Se recuerda en este navegador. */
+  var LETRA = 'consola-letra', escala = 1;
+  try { escala = parseFloat(window.localStorage.getItem(LETRA)) || 1; } catch (e) { escala = 1; }
+  function aplicarLetra() {
+    escala = Math.min(1.8, Math.max(0.8, Math.round(escala * 10) / 10));
+    document.documentElement.style.setProperty('--consola-escala', escala);
+    try { window.localStorage.setItem(LETRA, escala); } catch (e) { /* sin almacenamiento: vale para esta vez */ }
+  }
+  aplicarLetra();
+  $(document).on('click', '.consola-letra', function (e) {
+    e.preventDefault();
+    escala += 0.1 * Number($(this).data('paso'));
+    aplicarLetra();
+  });
+
   window.Consola = {
     esc: esc, motor: motor, aviso: aviso, fecha: fecha, yo: yo, opciones: opciones,
     INDUSTRIAS: INDUSTRIAS, MODULOS: MODULOS
