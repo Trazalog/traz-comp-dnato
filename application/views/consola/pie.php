@@ -8,7 +8,7 @@
     rol: <?php echo json_encode($rol); ?>
   };
 </script>
-<script src="<?php echo base_url() . 'public/js/consola.js'; ?>"></script>
+<script src="<?php echo base_url() . 'public/js/consola.js?v=' . @filemtime(FCPATH . 'public/js/consola.js'); ?>"></script>
 <?php if (isset($script_pantalla)) { echo $script_pantalla; } ?>
 </body>
 </html>
