@@ -46,7 +46,7 @@ $(function () {
      2026-12-03: la curadora no lo veía y lo necesita para decidir). */
   var VEREDICTOS = { coincide: ['Coincide', 'ok'], matiza: ['Depende', 'depende'], discrepa: ['No coincide', 'no'], no_opina: ['No sabe de esto', 'nose'] };
   function opiniones(lista) {
-    if (!lista || !lista.length) { return '<div class="opiniones vacio">Todavía no opinó ningún otro experto.</div>'; }
+    if (!lista || !lista.length) { return '<div class="opiniones vacio">Sin segunda opinión (es opcional: podés aprobar igual).</div>'; }
     var h = '<ul class="opiniones">';
     $.each(lista, function (_, o) {
       var v = VEREDICTOS[o.veredicto] || [o.veredicto, ''];
